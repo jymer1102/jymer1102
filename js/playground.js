@@ -1,5 +1,9 @@
 /* playground.js : Playground page only */
 (function () {
+// Theme color comes from --accent at the top of style.css (single source of truth).
+const ACCENT = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#4faafe';
+const ACCENT_GLOW = `color-mix(in srgb, ${ACCENT} 35%, transparent)`;
+
 const DEFAULT_HTML = `<h1><re-icon icon="handshake"></re-icon> Hello, user<span class="cursor"></span></h1>
 <p>Edit the HTML, CSS, and JS boxes above and watch the preview update.</p>
 <button id="demo-btn"><span><re-icon icon="cursor" weight="outline" decorative></re-icon> Click me!</span></button>
@@ -11,9 +15,9 @@ const DEFAULT_CSS = `
   --card-bg: #111116;
   --text-main: #f7f7f7;
   --text-muted: #a3a3ac;
-  --accent-color: #4faafe;
-  --accent-bright: #4faafe;
-  --accent-glow: rgba(79, 170, 254, 0.35);
+  --accent-color: ${ACCENT};
+  --accent-bright: ${ACCENT};
+  --accent-glow: ${ACCENT_GLOW};
   --border-color: rgba(255, 255, 255, 0.08);
   --radius: 12px;
   --font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -25,7 +29,7 @@ const DEFAULT_CSS = `
   --card-bg: #ffffff;
   --text-main: #15151a;
   --text-muted: #46464f;
-  --accent-bright: #4faafe;
+  --accent-bright: ${ACCENT};
   --border-color: rgba(10, 10, 12, 0.09);
 }
 
