@@ -32,13 +32,25 @@
 --bg-card-from: #131318;
 --bg-card-to: #17171d;
 --border: rgba(255, 255, 255, 0.07);
---border-hover: #4faafe;
 
-/* Accent (sky blue #4faafe) */
+/* ==========================================================================
+  >>> THEME COLOR — change this ONE value to recolor the whole site <<<
+  Borders, glows, caret, text selection, cursor-follow glow, background tints,
+  links, icons and the Playground starter theme all derive from it.
+  Use a hex value (e.g. #4faafe).
+  ========================================================================== */
 --accent: #4faafe;
---accent-bright: #4faafe;
---accent-dim: rgba(79, 170, 254, 0.14);
---accent-glow: rgba(79, 170, 254, 0.35);
+
+/* Derived from --accent — no need to edit these */
+--accent-bright: var(--accent);
+--accent-dim: color-mix(in srgb, var(--accent) 14%, transparent);
+--accent-glow: color-mix(in srgb, var(--accent) 35%, transparent);
+--accent-tint-1: color-mix(in srgb, var(--accent) 8%, transparent);
+--accent-tint-2: color-mix(in srgb, var(--accent) 5%, transparent);
+--accent-soft: color-mix(in srgb, var(--accent) 18%, transparent);
+--accent-faint: color-mix(in srgb, var(--accent) 25%, transparent);
+--accent-whisper: color-mix(in srgb, var(--accent) 8%, transparent);
+--border-hover: var(--accent);
 
 /* Text */
 --text-1: #f7f7f7;
@@ -73,7 +85,6 @@
 --bg-card-from: #ffffff;
 --bg-card-to: #edeff3;
 --border: rgba(10, 10, 12, 0.09);
---border-hover: #4faafe;
 
 --text-1: #15151a;
 --text-2: #46464f;
@@ -114,8 +125,8 @@ scroll-behavior: smooth;
 body {
 background-color: var(--bg);
 background-image:
-radial-gradient(circle at 15% 0%, rgba(79, 170, 254, 0.08), transparent 40%),
-radial-gradient(circle at 85% 20%, rgba(79, 170, 254, 0.05), transparent 35%);
+radial-gradient(circle at 15% 0%, var(--accent-tint-1), transparent 40%),
+radial-gradient(circle at 85% 20%, var(--accent-tint-2), transparent 35%);
 background-attachment: fixed;
 color: var(--text-1);
 font-family: var(--font-body);
@@ -128,13 +139,13 @@ color: inherit;
 
 /* Text selection highlight */
 ::selection {
-background: #4faafe;
+background: var(--accent);
 color: #0a0a0c;
 text-shadow: none;
 }
 
 ::-moz-selection {
-background: #4faafe;
+background: var(--accent);
 color: #0a0a0c;
 text-shadow: none;
 }
@@ -203,8 +214,8 @@ word-break: break-word;
   display: inline-block;
   width: 0.45em;
   height: 0.9em;
-  background-color: #4faafe;
-  box-shadow: 0 0 12px #4faafe;
+  background-color: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
   border-radius: 2px;
   animation: blink 1s step-end infinite;
 }
@@ -257,7 +268,7 @@ opacity: 1;
 .js-interactive-container:active,
 .js-interactive-container:focus-within {
 border-color: var(--border-hover) !important;
-box-shadow: 0 0 25px rgba(79, 170, 254, 0.35);
+box-shadow: 0 0 25px var(--accent-glow);
 }
 
 .js-interactive-container > * {
@@ -808,7 +819,7 @@ transition: transform 0.35s var(--ease);
 transform: scale(1.05);
 }
 
-.icon-agent  { border-color: rgba(43, 147, 243, 0.25); box-shadow: 0 0 16px rgba(43, 147, 243, 0.08); }
+.icon-agent  { border-color: var(--accent-faint); box-shadow: 0 0 16px var(--accent-whisper); }
 .icon-pet    { border-color: rgba(43, 156, 183, 0.25); box-shadow: 0 0 16px rgba(43, 156, 183, 0.08); }
 .icon-blob   { border-color: rgba(46, 204, 113, 0.25); box-shadow: 0 0 16px rgba(46, 204, 113, 0.08); }
 .icon-note   { border-color: rgba(255, 208, 0, 0.25); box-shadow: 0 0 16px rgba(255, 208, 0, 0.08); }
@@ -1030,7 +1041,7 @@ color 0.35s var(--ease);
 .submit-btn:hover {
 border-color: var(--border-hover);
 color: var(--accent-bright);
-box-shadow: 0 16px 40px rgba(79, 170, 254, 0.18);
+box-shadow: 0 16px 40px var(--accent-soft);
 transform: translateY(-4px);
 }
 
@@ -1123,9 +1134,9 @@ width: 2px;
 height: 1.2em;
 background-color: var(--accent-bright);
 box-shadow: 
-0 0 6px #4faafe,
-0 0 12px #4faafe,
-0 0 20px #4faafe;
+0 0 6px var(--accent),
+0 0 12px var(--accent),
+0 0 20px var(--accent);
 margin-left: 1px;
 animation: caretBlink 1s infinite;
 }
@@ -1642,7 +1653,7 @@ border-bottom: 1px solid var(--border);
 }
 
 .playground-pane:nth-child(1) .playground-pane-label { color: #e34c26; }
-.playground-pane:nth-child(2) .playground-pane-label { color: #4faafe; }
+.playground-pane:nth-child(2) .playground-pane-label { color: var(--accent); }
 .playground-pane:nth-child(3) .playground-pane-label { color: #f0db4f; }
 
 .playground-editor {
@@ -2107,7 +2118,7 @@ body.preview-fullscreen-active {
 .playground-preview-wrap:fullscreen .exit-fullscreen-overlay:hover,
 .playground-preview-wrap:-webkit-full-screen .exit-fullscreen-overlay:hover {
   opacity: 1;
-  background: rgba(79, 170, 254, 0.95) !important;
+  background: color-mix(in srgb, var(--accent) 95%, transparent) !important;
   border-color: rgba(255, 255, 255, 0.5) !important;
   transform: translateX(-50%) scale(1.05) !important;
 }
