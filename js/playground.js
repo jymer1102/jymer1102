@@ -11,9 +11,9 @@ const DEFAULT_CSS = `
   --card-bg: #111116;
   --text-main: #f7f7f7;
   --text-muted: #a3a3ac;
-  --accent-color: #1E56E0;
-  --accent-bright: #4FA9FF;
-  --accent-glow: rgba(30, 86, 224, 0.35);
+  --accent-color: #4faafe;
+  --accent-bright: #4faafe;
+  --accent-glow: rgba(79, 170, 254, 0.35);
   --border-color: rgba(255, 255, 255, 0.08);
   --radius: 12px;
   --font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -25,7 +25,7 @@ const DEFAULT_CSS = `
   --card-bg: #ffffff;
   --text-main: #15151a;
   --text-muted: #46464f;
-  --accent-bright: #145dc7;
+  --accent-bright: #4faafe;
   --border-color: rgba(10, 10, 12, 0.09);
 }
 
