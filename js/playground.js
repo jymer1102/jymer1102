@@ -194,6 +194,7 @@ function clearCode() {
 htmlBox.value = '';
 cssBox.value = '';
 jsBox.value = '';
+refreshAllFinds();
 runCode();
 }
 
@@ -265,6 +266,248 @@ clearTimeout(debounceTimer);
 debounceTimer = setTimeout(runCode, 400);
 }
 
+/* Find in editor: Ctrl/Cmd+F searches the code box that is focused instead of the page */
+const finds = new Map();
+const COPIED_STYLES = ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'tabSize', 'wordSpacing'];
+
+function escapeHtml(str) {
+return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function escapeRegex(str) {
+return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function setupFind(box) {
+const wrap = document.createElement('div');
+wrap.className = 'playground-editor-wrap';
+box.parentNode.insertBefore(wrap, box);
+
+const backdrop = document.createElement('div');
+backdrop.className = 'playground-find-backdrop';
+backdrop.setAttribute('aria-hidden', 'true');
+const backdropInner = document.createElement('div');
+backdrop.appendChild(backdropInner);
+
+const bar = document.createElement('div');
+bar.className = 'playground-find';
+bar.hidden = true;
+bar.setAttribute('role', 'search');
+bar.innerHTML =
+'<input type="text" class="playground-find-input" placeholder="Find" spellcheck="false" autocomplete="off" aria-label="Find in code">' +
+'<span class="playground-find-count" aria-live="polite"></span>' +
+'<button type="button" class="playground-find-btn" data-find="prev" aria-label="Previous match" title="Previous match">&uarr;</button>' +
+'<button type="button" class="playground-find-btn" data-find="next" aria-label="Next match" title="Next match">&darr;</button>' +
+'<button type="button" class="playground-find-btn" data-find="close" aria-label="Close find" title="Close">&times;</button>';
+
+wrap.appendChild(backdrop);
+wrap.appendChild(box);
+wrap.appendChild(bar);
+
+const state = {
+box: box,
+bar: bar,
+input: bar.querySelector('.playground-find-input'),
+count: bar.querySelector('.playground-find-count'),
+backdrop: backdrop,
+inner: backdropInner,
+matches: [],
+index: -1,
+anchor: 0,
+open: false
+};
+finds.set(box, state);
+
+state.input.addEventListener('input', () => {
+state.anchor = box.selectionStart || 0;
+runFind(state, true);
+});
+
+state.input.addEventListener('keydown', (e) => {
+if (e.key === 'Enter') {
+e.preventDefault();
+stepFind(state, e.shiftKey ? -1 : 1);
+} else if (e.key === 'Escape') {
+e.preventDefault();
+e.stopPropagation();
+closeFind(state);
+}
+});
+
+bar.addEventListener('click', (e) => {
+const btn = e.target.closest('[data-find]');
+if (!btn) return;
+const action = btn.getAttribute('data-find');
+if (action === 'close') closeFind(state);
+else stepFind(state, action === 'prev' ? -1 : 1);
+});
+
+box.addEventListener('scroll', () => syncBackdrop(state));
+box.addEventListener('input', () => {
+if (!state.open) return;
+state.anchor = box.selectionStart || 0;
+runFind(state, false);
+});
+
+if (window.ResizeObserver) {
+new ResizeObserver(() => { if (state.open) syncBackdrop(state); }).observe(box);
+}
+}
+
+function syncBackdrop(state) {
+const box = state.box;
+const cs = getComputedStyle(box);
+const b = state.backdrop;
+COPIED_STYLES.forEach((prop) => { b.style[prop] = cs[prop]; });
+const scrollbarW = box.offsetWidth - box.clientWidth;
+b.style.padding = cs.paddingTop + ' ' + (parseFloat(cs.paddingRight) + scrollbarW) + 'px ' + cs.paddingBottom + ' ' + cs.paddingLeft;
+state.inner.style.transform = 'translateY(' + (-box.scrollTop) + 'px)';
+}
+
+function renderBackdrop(state) {
+const text = state.box.value;
+let html = '';
+let last = 0;
+state.matches.forEach((m, i) => {
+html += escapeHtml(text.slice(last, m.start));
+html += '<mark' + (i === state.index ? ' class="is-current"' : '') + '>' + escapeHtml(text.slice(m.start, m.end)) + '</mark>';
+last = m.end;
+});
+html += escapeHtml(text.slice(last));
+state.inner.innerHTML = html + '\n';
+syncBackdrop(state);
+}
+
+function updateCount(state) {
+const hasQuery = state.input.value.length > 0;
+const total = state.matches.length;
+state.input.setAttribute('aria-invalid', hasQuery && total === 0 ? 'true' : 'false');
+if (!hasQuery) state.count.textContent = '';
+else if (!total) state.count.textContent = 'No results';
+else state.count.textContent = (state.index + 1) + '/' + total;
+}
+
+function revealCurrent(state) {
+const mark = state.inner.querySelector('mark.is-current');
+if (!mark) return;
+const box = state.box;
+const top = mark.offsetTop;
+const bottom = top + mark.offsetHeight;
+if (top < box.scrollTop || bottom > box.scrollTop + box.clientHeight) {
+box.scrollTop = Math.max(0, top - box.clientHeight / 2);
+}
+syncBackdrop(state);
+}
+
+/* pickFromAnchor: choose the first match at/after the caret; otherwise stay near the previous match */
+function runFind(state, pickFromAnchor) {
+const query = state.input.value;
+const text = state.box.value;
+const previous = state.matches[state.index];
+state.matches = [];
+if (query) {
+const re = new RegExp(escapeRegex(query), 'gi');
+let m;
+while ((m = re.exec(text)) !== null) {
+state.matches.push({ start: m.index, end: m.index + m[0].length });
+if (m[0].length === 0) re.lastIndex++;
+}
+}
+if (!state.matches.length) {
+state.index = -1;
+} else {
+const target = pickFromAnchor || !previous ? state.anchor : previous.start;
+let idx = state.matches.findIndex((mt) => mt.start >= target);
+if (idx === -1) idx = 0;
+state.index = idx;
+}
+renderBackdrop(state);
+updateCount(state);
+revealCurrent(state);
+}
+
+function stepFind(state, dir) {
+if (!state.matches.length) {
+runFind(state, true);
+return;
+}
+const total = state.matches.length;
+state.index = (state.index + dir + total) % total;
+state.anchor = state.matches[state.index].start;
+renderBackdrop(state);
+updateCount(state);
+revealCurrent(state);
+}
+
+function openFind(box) {
+const state = finds.get(box);
+if (!state) return;
+finds.forEach((other) => { if (other !== state && other.open) closeFind(other, true); });
+
+const sel = box.value.slice(box.selectionStart, box.selectionEnd);
+if (sel && sel.indexOf('\n') === -1 && sel.length <= 200) {
+state.input.value = sel;
+}
+state.anchor = box.selectionStart || 0;
+state.open = true;
+state.bar.hidden = false;
+state.input.focus();
+state.input.select();
+runFind(state, true);
+}
+
+function closeFind(state, skipFocus) {
+const current = state.matches[state.index];
+state.open = false;
+state.bar.hidden = true;
+state.inner.innerHTML = '';
+state.matches = [];
+state.index = -1;
+if (!skipFocus) {
+state.box.focus({ preventScroll: true });
+if (current) state.box.setSelectionRange(current.start, current.end);
+}
+}
+
+function refreshAllFinds() {
+finds.forEach((state) => {
+if (state.open) {
+state.anchor = 0;
+runFind(state, true);
+}
+});
+}
+
+[htmlBox, cssBox, jsBox].forEach(setupFind);
+
+document.addEventListener('keydown', (e) => {
+const active = document.activeElement;
+let state = finds.get(active);
+if (!state && active && active.classList && active.classList.contains('playground-find-input')) {
+finds.forEach((s) => { if (s.input === active) state = s; });
+}
+if (!state) return;
+
+const mod = e.ctrlKey || e.metaKey;
+if (mod && !e.altKey && !e.shiftKey && e.key && e.key.toLowerCase() === 'f') {
+e.preventDefault();
+if (state.open) {
+state.input.focus();
+state.input.select();
+} else {
+openFind(state.box);
+}
+return;
+}
+
+/* Cmd/Ctrl+G and F3 jump between matches while the find bar is open */
+const isNext = (mod && !e.altKey && e.key && e.key.toLowerCase() === 'g') || e.key === 'F3';
+if (isNext && state.open) {
+e.preventDefault();
+stepFind(state, e.shiftKey ? -1 : 1);
+}
+}, true);
+
 loadDefaults();
 runCode();
 
@@ -286,6 +529,7 @@ runBtn.addEventListener('click', runCode);
 clearBtn.addEventListener('click', clearCode);
 resetBtn.addEventListener('click', () => {
 loadDefaults();
+refreshAllFinds();
 runCode();
 });
 
