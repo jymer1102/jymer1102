@@ -306,12 +306,23 @@ wrap.appendChild(box);
 /* The find bar lives in the HTML / CSS / JS title bar, on the right */
 (paneLabel || wrap).appendChild(bar);
 
+/* Search button in the title bar: phones and tablets have no Ctrl/Cmd+F, so this opens the same find bar */
+const openBtn = document.createElement('button');
+openBtn.type = 'button';
+openBtn.className = 'playground-find-open';
+openBtn.setAttribute('aria-label', 'Search in code');
+openBtn.title = 'Search in code';
+openBtn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>';
+(paneLabel || wrap).appendChild(openBtn);
+openBtn.addEventListener('click', () => openFind(box));
+
 const state = {
 box: box,
 bar: bar,
 input: bar.querySelector('.playground-find-input'),
 count: bar.querySelector('.playground-find-count'),
 backdrop: backdrop,
+openBtn: openBtn,
 inner: backdropInner,
 matches: [],
 index: -1,
@@ -453,6 +464,7 @@ state.input.value = sel;
 state.anchor = box.selectionStart || 0;
 state.open = true;
 state.bar.hidden = false;
+state.openBtn.hidden = true;
 state.input.focus();
 state.input.select();
 runFind(state, true);
@@ -462,6 +474,7 @@ function closeFind(state, skipFocus) {
 const current = state.matches[state.index];
 state.open = false;
 state.bar.hidden = true;
+state.openBtn.hidden = false;
 state.inner.innerHTML = '';
 state.matches = [];
 state.index = -1;
