@@ -1650,7 +1650,13 @@ font-size: 0.72rem;
 letter-spacing: 0.08em;
 text-transform: uppercase;
 color: var(--text-3);
-padding: 10px 16px;
+padding: 0 16px;
+min-height: 44px;
+box-sizing: border-box;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 12px;
 border-bottom: 1px solid var(--border);
 }
 
@@ -1712,21 +1718,20 @@ box-shadow: 0 0 0 1px var(--accent-bright);
 }
 
 .playground-find {
-position: absolute;
-top: 8px;
-right: 8px;
-z-index: 3;
+flex: 0 1 240px;
+min-width: 0;
 display: flex;
 align-items: center;
-gap: 4px;
-padding: 4px 4px 4px 8px;
+gap: 2px;
+padding: 2px 2px 2px 10px;
 background: var(--bg-raised);
 border: 1px solid var(--border-hover);
-border-radius: var(--radius-md);
-box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), 0 0 12px var(--accent-whisper);
+border-radius: 8px;
+box-shadow: 0 0 10px var(--accent-whisper);
 font-family: var(--font-mono);
 font-size: 0.75rem;
-max-width: calc(100% - 16px);
+letter-spacing: normal;
+text-transform: none;
 }
 
 .playground-find[hidden] {
@@ -1735,8 +1740,8 @@ display: none;
 
 .playground-find-input {
 flex: 1;
-min-width: 0;
-width: 120px;
+min-width: 40px;
+width: 100%;
 background: transparent;
 border: none;
 outline: none;
@@ -1757,11 +1762,12 @@ padding: 0 4px;
 }
 
 .playground-find-btn {
+flex-shrink: 0;
 display: inline-flex;
 align-items: center;
 justify-content: center;
-width: 24px;
-height: 24px;
+width: 22px;
+height: 22px;
 padding: 0;
 background: transparent;
 border: 1px solid transparent;
