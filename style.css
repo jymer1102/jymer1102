@@ -69,6 +69,15 @@
 
 /* Layout */
 --container-w: 1120px;
+
+/* Fluid spacing: these scale smoothly with the screen width (phone values at the
+   small end, roomier values on large screens) so cards stay balanced everywhere. */
+--gutter: clamp(18px, 2vw + 10px, 40px);
+--card-gap: clamp(48px, 2.5vw + 28px, 96px);
+--card-pad: clamp(28px, 2.2vw + 14px, 46px);
+--panel-pad-y: clamp(30px, 2vw + 22px, 48px);
+--panel-pad-x: clamp(20px, 3.5vw + 8px, 48px);
+--section-gap: clamp(140px, 9vw + 80px, 260px);
 --radius-lg: 18px;
 --radius-md: 12px;
 --radius-sm: 8px;
@@ -176,7 +185,7 @@ scroll-behavior: auto !important;
 max-width: var(--container-w);
 width: 100%;
 margin: 0 auto;
-padding: 100px 24px 60px;
+padding: clamp(90px, 7vw + 56px, 170px) var(--gutter) clamp(40px, 4vw + 24px, 100px);
 }
 
 /* --------------------------------------------------------------------------
@@ -525,7 +534,7 @@ color: var(--text-2);
   6. Intro + Split Section (Home)
   -------------------------------------------------------------------------- */
 section {
-margin-bottom: 140px;
+margin-bottom: var(--section-gap);
 width: 100%;
 }
 
@@ -536,7 +545,7 @@ margin-bottom: 40px;
 .intro-section {
 text-align: center;
 max-width: 760px;
-margin: 0 auto 140px auto;
+margin: 0 auto calc(var(--section-gap) * 0.8) auto;
 width: 100%;
 }
 
@@ -557,7 +566,7 @@ color: var(--text-2);
 .split-section {
 display: flex;
 flex-wrap: wrap;
-gap: 44px;
+gap: clamp(28px, 2.2vw + 18px, 56px);
 width: 100%;
 }
 
@@ -566,7 +575,7 @@ flex: 1 1 calc(50% - 28px);
 min-width: 280px;
 background: linear-gradient(160deg, var(--bg-card-from), var(--bg-card-to));
 border-radius: var(--radius-lg);
-padding: 38px;
+padding: clamp(30px, 2.8vw + 14px, 52px) clamp(26px, 2.2vw + 14px, 46px);
 max-width: 100%;
 transition: transform 0.12s ease-out, box-shadow 0.12s ease-out;
 will-change: transform;
@@ -657,7 +666,7 @@ margin-top: 0;
 .project-grid {
 display: flex;
 flex-direction: column;
-gap: 48px;
+gap: var(--card-gap);
 width: 100%;
 }
 
@@ -667,7 +676,7 @@ align-items: center;
 gap: 32px;
 background: linear-gradient(160deg, var(--bg-card-from) 0%, var(--bg-card-to) 100%);
 border-radius: var(--radius-lg);
-padding: 34px;
+padding: var(--card-pad);
 text-decoration: none;
 color: inherit;
 cursor: pointer;
@@ -850,7 +859,7 @@ display: none;
 /* Links Section */
 .connect-section {
 width: 100%;
-margin-bottom: 200px;
+margin-bottom: calc(var(--section-gap) * 0.8);
 }
 
 /* Links Container */
@@ -860,7 +869,7 @@ width: 100%;
 margin: 0 auto;
 background: linear-gradient(160deg, var(--bg-card-from), var(--bg-card-to));
 border-radius: var(--radius-lg);
-padding: 48px;
+padding: var(--panel-pad-y) var(--panel-pad-x);
 transition: transform 0.12s ease-out, box-shadow 0.12s ease-out;
 will-change: transform;
 transform-style: preserve-3d;
@@ -937,7 +946,7 @@ width: 100%;
 margin: 0 auto;
 background: linear-gradient(160deg, var(--bg-card-from), var(--bg-card-to));
 border-radius: var(--radius-lg);
-padding: 44px;
+padding: var(--panel-pad-y) var(--panel-pad-x);
 box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
 transition: transform 0.12s ease-out, box-shadow 0.12s ease-out;
 will-change: transform;
@@ -1205,7 +1214,6 @@ width: 100%;
 flex-direction: column;
 align-items: flex-start;
 text-align: left;
-padding: 28px;
 }
 
 .project-header {
@@ -1259,17 +1267,8 @@ font-size: 2.2rem;
 margin-bottom: 12px;
 }
 
-.container {
-padding: 90px 18px 40px;
-}
-
 .page-header {
 padding-top: 130px;
-}
-
-.connect-panel,
-.form-container {
-padding: 30px 20px;
 }
 
 .connect-list li {
@@ -1333,36 +1332,9 @@ height: 240px;
 }
 
 @media (min-width: 993px) {
-.container {
-padding-top: 170px;
-padding-bottom: 100px;
-}
-
-    section,
-    .connect-section {
-margin-bottom: 260px;
-}
-
-.intro-section {
-margin-bottom: 200px;
-}
-
-.split-card {
-padding: 52px 46px;
-}
-
-.project-card {
-padding: 46px;
-}
-
 .split-section {
 max-width: 1120px;
 margin: 0 auto;
-gap: 44px;
-}
-
-.project-grid {
-gap: 300px;
 }
 }
 
@@ -1994,7 +1966,7 @@ transform: none;
 .legal-page {
 max-width: 860px;
 margin: 0 auto;
-padding: 140px 24px 80px;
+padding: clamp(110px, 4vw + 95px, 140px) clamp(16px, 2vw + 8px, 40px) clamp(60px, 3vw + 50px, 80px);
 }
 
 .legal-head {
@@ -2015,7 +1987,7 @@ color: var(--text-3);
 }
 
 .legal-panel {
-padding: 44px 48px;
+padding: var(--panel-pad-y) var(--panel-pad-x);
 background: linear-gradient(160deg, var(--bg-card-from), var(--bg-card-to));
 border: 1px solid var(--border);
 border-radius: var(--radius-lg);
@@ -2115,15 +2087,6 @@ font-size: 0.85em;
 color: var(--text-1);
 }
 
-@media (max-width: 640px) {
-.legal-page {
-padding: 110px 16px 60px;
-}
-
-.legal-panel {
-padding: 28px 20px;
-}
-}
 
 /* ===== Playground: fullscreen preview =====
    (moved here from an inline <style> in the playground page) */
