@@ -281,6 +281,7 @@ return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function setupFind(box) {
 const wrap = document.createElement('div');
 wrap.className = 'playground-editor-wrap';
+const paneLabel = box.closest('.playground-pane') && box.closest('.playground-pane').querySelector('.playground-pane-label');
 box.parentNode.insertBefore(wrap, box);
 
 const backdrop = document.createElement('div');
@@ -302,7 +303,8 @@ bar.innerHTML =
 
 wrap.appendChild(backdrop);
 wrap.appendChild(box);
-wrap.appendChild(bar);
+/* The find bar lives in the HTML / CSS / JS title bar, on the right */
+(paneLabel || wrap).appendChild(bar);
 
 const state = {
 box: box,
