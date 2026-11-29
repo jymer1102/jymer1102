@@ -1388,7 +1388,7 @@ cursor: url("/images/cursor/arrow.cur") 4 4, default;
 }
 
 a, button, .nav-cta, .btn-primary, select, input[type="submit"], .submit-btn,
-.logo, .theme-toggle, .playground-btn, .playground-find-btn, .modal-close-btn, .modal-btn,
+.logo, .theme-toggle, .playground-btn, .playground-find-btn, .playground-find-open, .modal-close-btn, .modal-btn,
 select.form-control, .project-card:not(.in-progress),
 .link-btn, .cookie-btn, [role="button"], summary, label[for], .exit-fullscreen-overlay {
 cursor: url("/images/cursor/pointer.cur") 13 2, url("/images/cursor/arrow.cur") 4 4, pointer;
@@ -1710,6 +1710,32 @@ text-transform: none;
 display: none;
 }
 
+.playground-find-open {
+margin-left: auto;
+flex-shrink: 0;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+width: 30px;
+height: 30px;
+padding: 0;
+background: transparent;
+border: 1px solid transparent;
+border-radius: 8px;
+color: var(--text-3);
+}
+
+.playground-find-open[hidden] {
+display: none;
+}
+
+.playground-find-open:hover,
+.playground-find-open:focus-visible {
+color: var(--accent-bright);
+border-color: var(--accent-faint);
+outline: none;
+}
+
 .playground-find-input {
 flex: 1;
 min-width: 40px;
@@ -1755,6 +1781,27 @@ line-height: 1;
 color: var(--accent-bright);
 border-color: var(--accent-faint);
 outline: none;
+}
+
+/* Phones: the find bar uses the whole title bar, with 16px text so iOS doesn't zoom in on focus */
+@media (max-width: 560px) {
+.playground-find {
+flex: 1 1 auto;
+}
+
+.playground-find-input {
+font-size: 16px;
+}
+
+.playground-find-count {
+font-size: 0.75rem;
+}
+
+.playground-find-btn {
+width: 30px;
+height: 30px;
+font-size: 1rem;
+}
 }
 
 .playground-preview-wrap {
