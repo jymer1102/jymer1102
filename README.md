@@ -64,10 +64,6 @@
       <a href="https://tag-mania.jymer1102.com"><img src="https://img.shields.io/badge/Launch-E53935?style=plastic" alt="Launch" /></a>
     </td>
     <td align="center">
-      <img src="https://img.shields.io/badge/Note_Pets-0A0A0C?style=plastic" alt="Note Pets" /><br>
-      <a href="https://note-pets.jymer1102.com"><img src="https://img.shields.io/badge/Launch-FFD700?style=plastic" alt="Launch" /></a>
-    </td>
-    <td align="center">
       <img src="https://img.shields.io/badge/Zombified-0A0A0C?style=plastic" alt="Zombified" /><br>
       <img src="https://img.shields.io/badge/Status-In_Progress-orange?style=plastic" alt="In Progress" />
     </td>
