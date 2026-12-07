@@ -1433,27 +1433,37 @@ cursor: url("/images/cursor/move.cur") 16 16, move;
 .resize-nwse { cursor: url("/images/cursor/diagonal-resize-1.cur") 16 16, nwse-resize; }
 .resize-nesw { cursor: url("/images/cursor/diagonal-resize-2.cur") 16 16, nesw-resize; }
 
-/* Phone Action Modal */
+/* Phone & Email Action Modals */
 .phone-modal {
 position: fixed;
 inset: 0;
 background: rgba(10, 10, 12, 0.75);
 backdrop-filter: blur(8px);
+-webkit-backdrop-filter: blur(8px);
 display: flex;
 justify-content: center;
 align-items: center;
 z-index: 2000;
 opacity: 0;
 visibility: hidden;
-transition: opacity 0.3s var(--ease), visibility 0.3s var(--ease);
+pointer-events: none;
+transition:
+  opacity 0.32s var(--ease),
+  visibility 0s linear 0.36s;
 }
 
 .phone-modal.is-visible {
 opacity: 1;
 visibility: visible;
+pointer-events: auto;
+transition:
+  opacity 0.32s var(--ease),
+  visibility 0s linear 0s;
 }
 
 .phone-modal-content {
+--origin-x: 0px;
+--origin-y: 0px;
 background: linear-gradient(160deg, var(--bg-card-from), var(--bg-card-to));
 border: 1px solid var(--border-hover);
 border-radius: var(--radius-lg);
@@ -1462,12 +1472,36 @@ width: 90%;
 max-width: 400px;
 text-align: center;
 box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
-transform: translateY(10px);
-transition: transform 0.3s var(--ease);
+opacity: 0;
+transform: translate3d(var(--origin-x), var(--origin-y), 0) scale(0.15);
+transform-origin: center center;
+will-change: transform, opacity;
+transition:
+  transform 0.36s var(--ease),
+  opacity 0.24s var(--ease);
 }
 
 .phone-modal.is-visible .phone-modal-content {
-transform: translateY(0);
+opacity: 1;
+transform: translate3d(0, 0, 0) scale(1);
+}
+
+.modal-email-meta {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 6px;
+margin-bottom: 10px;
+font-family: var(--font-mono);
+font-size: 0.82rem;
+color: var(--text-3);
+word-break: break-all;
+}
+
+.modal-email-meta re-icon {
+--ri-size: 1.2em;
+color: var(--text-3);
+flex-shrink: 0;
 }
 
 .phone-modal-content h3 {
@@ -1536,7 +1570,6 @@ transition: color 0.2s var(--ease);
 .modal-close-btn:hover {
 color: var(--text-1);
 }
-
 /* --------------------------------------------------------------------------
   14. Code Playground
   -------------------------------------------------------------------------- */
