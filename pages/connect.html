@@ -17,8 +17,8 @@ page_js: connect
 <div class="connect-panel js-interactive-container">
 <ul class="connect-list">
 <li>
-<span class="connect-label"><re-icon icon="at-sign" weight="outline" decorative></re-icon> Email</span>
-<a href="mailto:j@jymer1102.com" id="email-link" class="connect-value" data-modal-target="email-modal">j@jymer1102.com</a>
+  <span class="connect-label"><re-icon icon="phone" weight="outline" decorative></re-icon> Phone</span>
+  <a href="#" id="phone-link" class="connect-value" data-modal-target="phone-modal">+1 (417) 677-1355</a>
 </li>
 <li>
 <span class="connect-label"><re-icon icon="at-sign" weight="outline" decorative></re-icon> Studio</span>
@@ -116,59 +116,72 @@ page_js: connect
 </div>
 </div>
 
+<!-- Replace the 3 email modals at the bottom with: -->
 <div id="email-modal" class="phone-modal">
-<div class="phone-modal-content">
-<h3>Contact via Email</h3>
-<p>Choose an option below:</p>
-<div class="phone-modal-actions stack">
-<a href="https://mail.google.com/mail/?view=cm&fs=1&to=j@jymer1102.com" target="_blank" rel="noopener noreferrer" class="modal-btn call-btn">
-<i class="fa-brands fa-google"></i> Open in Gmail
-</a>
-<a href="mailto:j@jymer1102.com" class="modal-btn text-btn">
-<re-icon icon="envelope" weight="outline" decorative></re-icon> Open Mail App
-</a>
-<button id="copy-email-btn" type="button" class="modal-btn text-btn" data-copy-email="j@jymer1102.com">
-<re-icon icon="copy" weight="outline" decorative></re-icon> Copy Email
-</button>
-</div>
-<button id="close-email-modal" class="modal-close-btn">Cancel</button>
-</div>
+  <div class="phone-modal-content">
+    <div class="modal-email-meta">
+      <re-icon icon="at-sign" weight="outline" decorative></re-icon>
+      <span>j@jymer1102.com</span>
+    </div>
+    <h3>Contact via Email</h3>
+    <p>Choose an option below:</p>
+    <div class="phone-modal-actions stack">
+      <a href="https://mail.google.com/mail/?view=cm&fs=1&to=j@jymer1102.com" target="_blank" rel="noopener noreferrer" class="modal-btn call-btn">
+        <i class="fa-brands fa-google"></i> Open in Gmail
+      </a>
+      <a href="mailto:j@jymer1102.com" class="modal-btn text-btn">
+        <re-icon icon="envelope" weight="outline" decorative></re-icon> Open Mail App
+      </a>
+      <button id="copy-email-btn" type="button" class="modal-btn text-btn" data-copy-email="j@jymer1102.com">
+        <re-icon icon="copy" weight="outline" decorative></re-icon> Copy Email
+      </button>
+    </div>
+    <button id="close-email-modal" class="modal-close-btn">Cancel</button>
+  </div>
 </div>
 
 <div id="studio-email-modal" class="phone-modal">
-<div class="phone-modal-content">
-<h3>Contact via Email</h3>
-<p>Choose an option below:</p>
-<div class="phone-modal-actions stack">
-<a href="https://mail.google.com/mail/?view=cm&fs=1&to=studio@jymer1102.com" target="_blank" rel="noopener noreferrer" class="modal-btn call-btn">
-<i class="fa-brands fa-google"></i> Open in Gmail
-</a>
-<a href="mailto:studio@jymer1102.com" class="modal-btn text-btn">
-<re-icon icon="envelope" weight="outline" decorative></re-icon> Open Mail App
-</a>
-<button id="copy-studio-email-btn" type="button" class="modal-btn text-btn" data-copy-email="studio@jymer1102.com">
-<re-icon icon="copy" weight="outline" decorative></re-icon> Copy Email
-</button>
-</div>
-<button id="close-studio-email-modal" class="modal-close-btn">Cancel</button>
-</div>
+  <div class="phone-modal-content">
+    <div class="modal-email-meta">
+      <re-icon icon="at-sign" weight="outline" decorative></re-icon>
+      <span>studio@jymer1102.com</span>
+    </div>
+    <h3>Contact via Email</h3>
+    <p>Choose an option below:</p>
+    <div class="phone-modal-actions stack">
+      <a href="https://mail.google.com/mail/?view=cm&fs=1&to=studio@jymer1102.com" target="_blank" rel="noopener noreferrer" class="modal-btn call-btn">
+        <i class="fa-brands fa-google"></i> Open in Gmail
+      </a>
+      <a href="mailto:studio@jymer1102.com" class="modal-btn text-btn">
+        <re-icon icon="envelope" weight="outline" decorative></re-icon> Open Mail App
+      </a>
+      <button id="copy-studio-email-btn" type="button" class="modal-btn text-btn" data-copy-email="studio@jymer1102.com">
+        <re-icon icon="copy" weight="outline" decorative></re-icon> Copy Email
+      </button>
+    </div>
+    <button id="close-studio-email-modal" class="modal-close-btn">Cancel</button>
+  </div>
 </div>
 
 <div id="dev-email-modal" class="phone-modal">
-<div class="phone-modal-content">
-<h3>Contact via Email</h3>
-<p>Choose an option below:</p>
-<div class="phone-modal-actions stack">
-<a href="https://mail.google.com/mail/?view=cm&fs=1&to=dev@jymer1102.com" target="_blank" rel="noopener noreferrer" class="modal-btn call-btn">
-<i class="fa-brands fa-google"></i> Open in Gmail
-</a>
-<a href="mailto:dev@jymer1102.com" class="modal-btn text-btn">
-<re-icon icon="envelope" weight="outline" decorative></re-icon> Open Mail App
-</a>
-<button id="copy-dev-email-btn" type="button" class="modal-btn text-btn" data-copy-email="dev@jymer1102.com">
-<re-icon icon="copy" weight="outline" decorative></re-icon> Copy Email
-</button>
-</div>
-<button id="close-dev-email-modal" class="modal-close-btn">Cancel</button>
-</div>
+  <div class="phone-modal-content">
+    <div class="modal-email-meta">
+      <re-icon icon="at-sign" weight="outline" decorative></re-icon>
+      <span>dev@jymer1102.com</span>
+    </div>
+    <h3>Contact via Email</h3>
+    <p>Choose an option below:</p>
+    <div class="phone-modal-actions stack">
+      <a href="https://mail.google.com/mail/?view=cm&fs=1&to=dev@jymer1102.com" target="_blank" rel="noopener noreferrer" class="modal-btn call-btn">
+        <i class="fa-brands fa-google"></i> Open in Gmail
+      </a>
+      <a href="mailto:dev@jymer1102.com" class="modal-btn text-btn">
+        <re-icon icon="envelope" weight="outline" decorative></re-icon> Open Mail App
+      </a>
+      <button id="copy-dev-email-btn" type="button" class="modal-btn text-btn" data-copy-email="dev@jymer1102.com">
+        <re-icon icon="copy" weight="outline" decorative></re-icon> Copy Email
+      </button>
+    </div>
+    <button id="close-dev-email-modal" class="modal-close-btn">Cancel</button>
+  </div>
 </div>
