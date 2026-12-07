@@ -3,57 +3,133 @@
 // --- Phone and email pop-ups ---
 (function () {
   const phoneLink = document.getElementById('phone-link');
-  const phoneModal = document.getElementById('phone-modal');
-  const closeModal = document.getElementById('close-modal');
+  if (phoneLink && !phoneLink.dataset.modalTarget) {
+    phoneLink.dataset.modalTarget = 'phone-modal';
+  }
 
-  phoneLink.addEventListener('click', (e) => {
-    e.preventDefault();
-    phoneModal.classList.add('is-visible');
+  const openModal = (modal, trigger) => {
+    const content = modal.querySelector('.phone-modal-content');
+    modal._activeTrigger = trigger;
+
+    if (content && trigger) {
+      const triggerRect = trigger.getBoundingClientRect();
+      const triggerCenterX = triggerRect.left + triggerRect.width / 2;
+      const triggerCenterY = triggerRect.top + triggerRect.height / 2;
+
+      // Measure the modal card's true resting center without transforms
+      content.style.transition = 'none';
+      content.style.transform = 'none';
+
+      const overlayRect = modal.getBoundingClientRect();
+      const overlayCenterX = overlayRect.width
+        ? overlayRect.left + overlayRect.width / 2
+        : window.innerWidth / 2;
+      const overlayCenterY = overlayRect.height
+        ? overlayRect.top + overlayRect.height / 2
+        : window.innerHeight / 2;
+
+      const modalRect = content.getBoundingClientRect();
+      const modalCenterX = modalRect.width
+        ? modalRect.left + modalRect.width / 2
+        : overlayCenterX;
+      const modalCenterY = modalRect.height
+        ? modalRect.top + modalRect.height / 2
+        : overlayCenterY;
+
+      modal._centerOffset = {
+        x: modalCenterX - overlayCenterX,
+        y: modalCenterY - overlayCenterY
+      };
+
+      content.style.setProperty('--origin-x', `${triggerCenterX - modalCenterX}px`);
+      content.style.setProperty('--origin-y', `${triggerCenterY - modalCenterY}px`);
+      content.style.transform = '';
+
+      // Commit starting position at the clicked link before animating open
+      void content.offsetWidth;
+      content.style.transition = '';
+    }
+
+    modal.classList.add('is-visible');
+  };
+
+  const closeModal = (modal) => {
+    const content = modal.querySelector('.phone-modal-content');
+    const trigger = modal._activeTrigger;
+
+    if (content && trigger) {
+      const triggerRect = trigger.getBoundingClientRect();
+      const triggerCenterX = triggerRect.left + triggerRect.width / 2;
+      const triggerCenterY = triggerRect.top + triggerRect.height / 2;
+
+      const overlayRect = modal.getBoundingClientRect();
+      const restingX =
+        (overlayRect.width ? overlayRect.left + overlayRect.width / 2 : window.innerWidth / 2) +
+        (modal._centerOffset ? modal._centerOffset.x : 0);
+      const restingY =
+        (overlayRect.height ? overlayRect.top + overlayRect.height / 2 : window.innerHeight / 2) +
+        (modal._centerOffset ? modal._centerOffset.y : 0);
+
+      content.style.setProperty('--origin-x', `${triggerCenterX - restingX}px`);
+      content.style.setProperty('--origin-y', `${triggerCenterY - restingY}px`);
+    }
+
+    modal.classList.remove('is-visible');
+  };
+
+  // Open target modal from phone or any email link
+  document.querySelectorAll('[data-modal-target]').forEach((trigger) => {
+    trigger.addEventListener('click', (e) => {
+      const modal = document.getElementById(trigger.dataset.modalTarget);
+      if (!modal) return;
+      e.preventDefault();
+      openModal(modal, trigger);
+    });
   });
 
-  closeModal.addEventListener('click', () => {
-    phoneModal.classList.remove('is-visible');
+  // Close via Cancel button or backdrop click
+  const modals = document.querySelectorAll('.phone-modal');
+  modals.forEach((modal) => {
+    modal.querySelectorAll('.modal-close-btn').forEach((btn) => {
+      btn.addEventListener('click', () => closeModal(modal));
+    });
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        closeModal(modal);
+      }
+    });
   });
 
-  phoneModal.addEventListener('click', (e) => {
-    if (e.target === phoneModal) {
-      phoneModal.classList.remove('is-visible');
+  // Close active modal on Escape key
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      modals.forEach((modal) => {
+        if (modal.classList.contains('is-visible')) {
+          closeModal(modal);
+        }
+      });
     }
   });
 
-  const emailLink = document.getElementById('email-link');
-  const emailModal = document.getElementById('email-modal');
-  const closeEmailModal = document.getElementById('close-email-modal');
-  const copyEmailBtn = document.getElementById('copy-email-btn');
-  const emailAddress = 'theoneandonly@jymer1102.com';
-  const copyEmailDefaultHTML = copyEmailBtn.innerHTML;
+  // Copy email buttons (reads data-copy-email on each modal button)
+  document.querySelectorAll('[data-copy-email]').forEach((copyBtn) => {
+    const defaultHTML = copyBtn.innerHTML;
+    let resetTimer;
 
-  emailLink.addEventListener('click', (e) => {
-    e.preventDefault();
-    emailModal.classList.add('is-visible');
-  });
-
-  closeEmailModal.addEventListener('click', () => {
-    emailModal.classList.remove('is-visible');
-  });
-
-  emailModal.addEventListener('click', (e) => {
-    if (e.target === emailModal) {
-      emailModal.classList.remove('is-visible');
-    }
-  });
-
-  copyEmailBtn.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(emailAddress);
-      copyEmailBtn.innerHTML = '<re-icon icon="check-circle" weight="outline" decorative></re-icon> Copied!';
-    } catch (err) {
-      console.error('Copy failed:', err);
-      copyEmailBtn.innerHTML = '<re-icon icon="x-circle" weight="outline" decorative></re-icon> Copy failed';
-    }
-    setTimeout(() => {
-      copyEmailBtn.innerHTML = copyEmailDefaultHTML;
-    }, 1600);
+    copyBtn.addEventListener('click', async () => {
+      clearTimeout(resetTimer);
+      try {
+        await navigator.clipboard.writeText(copyBtn.dataset.copyEmail);
+        copyBtn.innerHTML = '<re-icon icon="check-circle" weight="outline" decorative></re-icon> Copied!';
+      } catch (err) {
+        console.error('Copy failed:', err);
+        copyBtn.innerHTML = '<re-icon icon="x-circle" weight="outline" decorative></re-icon> Copy failed';
+      }
+      resetTimer = setTimeout(() => {
+        copyBtn.innerHTML = defaultHTML;
+      }, 1600);
+    });
   });
 })();
 
