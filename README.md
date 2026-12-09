@@ -65,7 +65,7 @@
     </td>
     <td align="center">
       <img src="https://img.shields.io/badge/Zombified-0A0A0C?style=plastic" alt="Zombified" /><br>
-      <img src="https://img.shields.io/badge/Status-In_Progress-orange?style=plastic" alt="In Progress" />
+      <a href="https://zombified.jymer1102.com"><img src="https://img.shields.io/badge/Launch-E53935?style=plastic" alt="Launch" /></a>
     </td>
   </tr>
 </table>
