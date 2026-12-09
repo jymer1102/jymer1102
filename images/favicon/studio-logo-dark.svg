@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+  <!-- Circular Background -->
+  <circle cx="500" cy="500" r="500" fill="#0B0D0F" />
+
+  <!-- Subtle Background Camera Shutter -->
+  <g fill="#171A21">
+    <path d="M 207.16 434.85 A 300 300 0 0 1 375 227.28 V 531.75 Z" />
+    <path d="M 207.16 434.85 A 300 300 0 0 1 375 227.28 V 531.75 Z" transform="rotate(60 500 500)" />
+    <path d="M 207.16 434.85 A 300 300 0 0 1 375 227.28 V 531.75 Z" transform="rotate(120 500 500)" />
+    <path d="M 207.16 434.85 A 300 300 0 0 1 375 227.28 V 531.75 Z" transform="rotate(180 500 500)" />
+    <path d="M 207.16 434.85 A 300 300 0 0 1 375 227.28 V 531.75 Z" transform="rotate(240 500 500)" />
+    <path d="M 207.16 434.85 A 300 300 0 0 1 375 227.28 V 531.75 Z" transform="rotate(300 500 500)" />
+  </g>
+
+  <!-- Top Blue Accent -->
+  <path d="M 508 199 H 686 V 270 H 427 Z" fill="#4DA6FF" />
+
+  <!-- White J Mark -->
+  <path d="M 396.2 297 H 686 V 635 A 166 166 0 0 1 520 801 H 314 L 396.2 729 H 520 A 94 94 0 0 0 614 635 V 369 H 314 Z" fill="#FFFFFF" />
+</svg>
