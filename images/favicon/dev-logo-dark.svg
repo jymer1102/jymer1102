@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+  <!-- Circular Background -->
+  <circle cx="500" cy="500" r="500" fill="#0B0D0F" />
+
+  <!-- Subtle Background Code Brackets -->
+  <g fill="#171A21">
+    <path d="M 285 396 V 451 L 123 513 L 285 575 V 630 L 63 545 V 481 Z" />
+    <path d="M 715 396 V 451 L 877 513 L 715 575 V 630 L 937 545 V 481 Z" />
+  </g>
+
+  <!-- Top Blue Accent -->
+  <path d="M 508 199 H 686 V 270 H 427 Z" fill="#4DA6FF" />
+
+  <!-- White J Mark -->
+  <path d="M 396.2 297 H 686 V 635 A 166 166 0 0 1 520 801 H 314 L 396.2 729 H 520 A 94 94 0 0 0 614 635 V 369 H 314 Z" fill="#FFFFFF" />
+</svg>
