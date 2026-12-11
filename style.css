@@ -1494,12 +1494,14 @@ cursor: url("/images/cursor/move.cur") 16 16, move;
 .resize-nesw { cursor: url("/images/cursor/diagonal-resize-2.cur") 16 16, nesw-resize; }
 
 /* Phone & Email Action Modals
-  Opening morphs the clicked row into the modal: the number/email text stays
-  put (same font, only the colour changes), the modal box grows out of the
-  link's own box, and the rest of the content unfolds from underneath it.
-  connect.js positions the modal over the link and sets --ax/--ay (offset),
-  --from-* (the link's box), --mdx/--mdy (text offset) and --meta-from (the
-  link's colour). Opening uses the .is-visible timings, closing the base ones. */
+  The modal drops down out of the divider line under the clicked row. The box
+  starts as a 1px line sitting exactly on that divider (same colour), its
+  bottom edge falls away until it is the full modal, and the contents fade in
+  underneath. Closing runs it backwards: the contents lift away and the box is
+  pulled back up into the line.
+  connect.js positions the modal with --ax/--ay (offset) and sets --from-*
+  (the divider line, measured inside the box). Opening uses the .is-visible
+  timings, closing the base ones. */
 .phone-modal {
 position: fixed;
 inset: 0;
@@ -1552,7 +1554,8 @@ text-align: center;
 transform: translate(var(--ax), var(--ay));
 }
 
-/* The box itself: starts as the clicked link's box, grows to the full modal */
+/* The box itself. Closed, it is only a top border: a 1px line the width of the
+   divider, in the divider's colour. Open, it is the full card. */
 .phone-modal-content::before {
 content: '';
 position: absolute;
@@ -1561,19 +1564,24 @@ top: var(--from-top, 0px);
 right: var(--from-right, 0px);
 bottom: var(--from-bottom, 0px);
 left: var(--from-left, 0px);
-border-radius: 10px;
+border-style: solid;
+border-color: var(--border);
+border-width: 1px 0 0 0;
+border-radius: 0;
 background: linear-gradient(160deg, var(--bg-card-from), var(--bg-card-to));
-border: 1px solid var(--border-hover);
 box-shadow: 0 0 0 rgba(0, 0, 0, 0);
 opacity: 0;
+/* closing: pulled back up into the line, then the line fades out */
 transition:
   top 0.42s cubic-bezier(0.4, 0, 0.2, 1),
   right 0.42s cubic-bezier(0.4, 0, 0.2, 1),
   bottom 0.42s cubic-bezier(0.4, 0, 0.2, 1),
   left 0.42s cubic-bezier(0.4, 0, 0.2, 1),
+  border-width 0.42s cubic-bezier(0.4, 0, 0.2, 1),
+  border-color 0.42s ease,
   border-radius 0.42s cubic-bezier(0.4, 0, 0.2, 1),
-  box-shadow 0.3s ease,
-  opacity 0.22s ease 0.2s;
+  box-shadow 0.25s ease,
+  opacity 0.14s ease 0.3s;
 }
 
 .phone-modal.is-visible .phone-modal-content::before {
@@ -1581,21 +1589,25 @@ top: 0;
 right: 0;
 bottom: 0;
 left: 0;
+border-width: 1px;
+border-color: var(--border-hover);
 border-radius: var(--radius-lg);
 box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
 opacity: 1;
+/* opening: the line appears at once, then the bottom edge drops away */
 transition:
-  top 0.62s cubic-bezier(0.32, 0.72, 0, 1),
-  right 0.62s cubic-bezier(0.32, 0.72, 0, 1),
-  bottom 0.62s cubic-bezier(0.32, 0.72, 0, 1),
-  left 0.62s cubic-bezier(0.32, 0.72, 0, 1),
-  border-radius 0.62s cubic-bezier(0.32, 0.72, 0, 1),
+  top 0.6s cubic-bezier(0.32, 0.72, 0, 1),
+  right 0.6s cubic-bezier(0.32, 0.72, 0, 1),
+  bottom 0.6s cubic-bezier(0.32, 0.72, 0, 1),
+  left 0.6s cubic-bezier(0.32, 0.72, 0, 1),
+  border-width 0.6s cubic-bezier(0.32, 0.72, 0, 1),
+  border-color 0.4s ease,
+  border-radius 0.6s cubic-bezier(0.32, 0.72, 0, 1),
   box-shadow 0.5s ease 0.1s,
-  opacity 0.12s ease;
+  opacity 0.05s ease;
 }
 
-/* The email / phone line: same font as the link in the card, travels (if it
-   has to) and fades its colour from the link's colour to the modal's */
+/* The email / phone line at the top of the modal */
 .modal-email-meta {
 display: block;
 width: fit-content;
@@ -1604,44 +1616,32 @@ margin: 0 auto 10px;
 font-family: var(--font-body);
 font-size: 1rem;
 font-weight: 500;
-color: var(--meta-from, var(--text-3));
-word-break: break-all;
-transform: translate(var(--mdx, 0px), var(--mdy, 0px));
-transition:
-  transform 0.42s cubic-bezier(0.4, 0, 0.2, 1),
-  color 0.3s ease;
-}
-
-.phone-modal.is-visible .modal-email-meta {
 color: var(--text-3);
-transform: none;
-transition:
-  transform 0.62s cubic-bezier(0.32, 0.72, 0, 1),
-  color 0.5s ease;
+word-break: break-all;
 }
 
-/* Everything under the email line unfolds from beneath it */
-.phone-modal-content > :not(.modal-email-meta) {
+/* Everything inside lifts away on close, and falls in with the box on open */
+.phone-modal .phone-modal-content > * {
 opacity: 0;
-transform: translateY(-18px) scale(0.96);
-transform-origin: top center;
+transform: translateY(-14px);
 transition:
-  opacity 0.16s ease,
-  transform 0.2s ease;
+  opacity 0.14s ease,
+  transform 0.25s ease;
 }
 
-.phone-modal.is-visible .phone-modal-content > :not(.modal-email-meta) {
+.phone-modal.is-visible .phone-modal-content > * {
 opacity: 1;
 transform: none;
 transition:
-  opacity 0.4s ease var(--d, 0.1s),
-  transform 0.62s cubic-bezier(0.32, 0.72, 0, 1) var(--d, 0.1s);
+  opacity 0.35s ease var(--d, 0.1s),
+  transform 0.55s cubic-bezier(0.32, 0.72, 0, 1) var(--d, 0.1s);
 }
 
-.phone-modal-content > :nth-child(2) { --d: 0.10s; }
-.phone-modal-content > :nth-child(3) { --d: 0.16s; }
-.phone-modal-content > :nth-child(4) { --d: 0.22s; }
-.phone-modal-content > :nth-child(5) { --d: 0.28s; }
+.phone-modal-content > :nth-child(1) { --d: 0.10s; }
+.phone-modal-content > :nth-child(2) { --d: 0.15s; }
+.phone-modal-content > :nth-child(3) { --d: 0.20s; }
+.phone-modal-content > :nth-child(4) { --d: 0.25s; }
+.phone-modal-content > :nth-child(5) { --d: 0.30s; }
 
 .phone-modal-content h3 {
 font-family: var(--font-display);
