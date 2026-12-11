@@ -146,15 +146,21 @@ a {
 color: inherit;
 }
 
-/* Text selection highlight */
+/* Text selection highlight (desktop highlight + mobile selection).
+   Fixed at #4faafe. The caret-color line is what touch browsers use to tint
+   their selection handles (the teardrops), where they honour it. */
+html {
+caret-color: #4faafe;
+}
+
 ::selection {
-background: var(--accent);
+background: #4faafe;
 color: #0a0a0c;
 text-shadow: none;
 }
 
 ::-moz-selection {
-background: var(--accent);
+background: #4faafe;
 color: #0a0a0c;
 text-shadow: none;
 }
@@ -283,6 +289,73 @@ box-shadow: 0 0 25px var(--accent-glow);
 .js-interactive-container > * {
 position: relative;
 z-index: 2;
+}
+
+/* --- Tilting card surfaces ---------------------------------------------
+  The 3D tilt is applied to two layers that sit BEHIND the card's content
+  (::after = the card background/border/shadow, ::before = the cursor glow),
+  not to the card itself. The text, links and icons are never transformed, so
+  they stay locked in place and can be highlighted while the card surface
+  tilts underneath. card-tilt.js drives the --tilt-* variables. */
+.split-card,
+.project-card,
+.connect-panel,
+.form-container {
+position: relative;
+overflow: visible;
+background: none;
+-webkit-user-select: text;
+user-select: text;
+}
+
+:is(.split-card, .project-card, .connect-panel, .form-container).js-interactive-container {
+overflow: visible;
+border-color: transparent !important;
+box-shadow: none !important;
+}
+
+:is(.split-card, .project-card, .connect-panel, .form-container)::after {
+content: '';
+position: absolute;
+inset: -1px;
+z-index: -1;
+border-radius: var(--radius-lg);
+background: linear-gradient(160deg, var(--bg-card-from), var(--bg-card-to));
+border: 1px solid var(--border);
+box-shadow: var(--tilt-shadow, none);
+transform: var(--tilt-transform, none);
+transition:
+transform var(--tilt-dur, 0.35s) var(--tilt-fn, ease-out),
+box-shadow var(--tilt-dur, 0.35s) var(--tilt-fn, ease-out),
+border-color 0.35s var(--ease);
+pointer-events: none;
+will-change: transform;
+}
+
+:is(.split-card, .project-card, .connect-panel, .form-container)::before {
+inset: -1px;
+border-radius: var(--radius-lg);
+transform: var(--tilt-transform, none);
+transition:
+opacity 0.35s var(--ease),
+transform var(--tilt-dur, 0.35s) var(--tilt-fn, ease-out);
+}
+
+.form-container::after {
+box-shadow: var(--tilt-shadow, 0 16px 40px rgba(0, 0, 0, 0.3));
+}
+
+:is(.split-card, .project-card, .connect-panel, .form-container).js-interactive-container:hover::after,
+:is(.split-card, .project-card, .connect-panel, .form-container).js-interactive-container:active::after,
+:is(.split-card, .project-card, .connect-panel, .form-container).js-interactive-container:focus-within::after {
+border-color: var(--border-hover);
+box-shadow: var(--tilt-shadow, 0 0 25px var(--accent-glow));
+}
+
+/* Link cards: drag to highlight text instead of dragging the link */
+a.project-card {
+-webkit-user-drag: none;
+-webkit-touch-callout: none;
 }
 
 /* --- Shared "reveal on scroll" utility ---
@@ -573,13 +646,9 @@ width: 100%;
 .split-card {
 flex: 1 1 calc(50% - 28px);
 min-width: 280px;
-background: linear-gradient(160deg, var(--bg-card-from), var(--bg-card-to));
 border-radius: var(--radius-lg);
 padding: clamp(30px, 2.8vw + 14px, 52px) clamp(26px, 2.2vw + 14px, 46px);
 max-width: 100%;
-transition: transform 0.12s ease-out, box-shadow 0.12s ease-out;
-will-change: transform;
-transform-style: preserve-3d;
 }
 
 .split-card h3 {
@@ -674,16 +743,12 @@ width: 100%;
 display: flex;
 align-items: center;
 gap: 32px;
-background: linear-gradient(160deg, var(--bg-card-from) 0%, var(--bg-card-to) 100%);
 border-radius: var(--radius-lg);
 padding: var(--card-pad);
 text-decoration: none;
 color: inherit;
 cursor: pointer;
 width: 100%;
-transition: transform 0.12s ease-out, box-shadow 0.12s ease-out;
-will-change: transform;
-transform-style: preserve-3d;
 --tilt-rx: 0;
 --tilt-ry: 0;
 }
@@ -787,8 +852,12 @@ text-shadow: none;
   -------------------------------------------------------------------------- */
 .project-icon-mount {
 display: inline-flex;
+/* The card surface tilts behind the content, so the floating icon just
+   shifts slightly with it (parallax) and keeps its own depth. */
+perspective: 900px;
 transform-style: preserve-3d;
-transform: rotateY(calc(var(--tilt-ry) * -1deg)) rotateX(calc(var(--tilt-rx) * -1deg));
+transform: translate(calc(var(--tilt-ry, 0) * 0.65px), calc(var(--tilt-rx, 0) * -0.65px));
+transition: transform var(--tilt-dur, 0.35s) var(--tilt-fn, ease-out);
 }
 
 .project-icon {
@@ -867,12 +936,8 @@ margin-bottom: calc(var(--section-gap) * 0.8);
 max-width: 620px;
 width: 100%;
 margin: 0 auto;
-background: linear-gradient(160deg, var(--bg-card-from), var(--bg-card-to));
 border-radius: var(--radius-lg);
 padding: var(--panel-pad-y) var(--panel-pad-x);
-transition: transform 0.12s ease-out, box-shadow 0.12s ease-out;
-will-change: transform;
-transform-style: preserve-3d;
 --tilt-rx: 0;
 --tilt-ry: 0;
 }
@@ -944,13 +1009,8 @@ width: 100%;
 max-width: 620px;
 width: 100%;
 margin: 0 auto;
-background: linear-gradient(160deg, var(--bg-card-from), var(--bg-card-to));
 border-radius: var(--radius-lg);
 padding: var(--panel-pad-y) var(--panel-pad-x);
-box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
-transition: transform 0.12s ease-out, box-shadow 0.12s ease-out;
-will-change: transform;
-transform-style: preserve-3d;
 --tilt-rx: 0;
 --tilt-ry: 0;
 }
