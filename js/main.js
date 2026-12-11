@@ -43,3 +43,29 @@ if (window.AOS) {
   var yearEl = document.querySelector('[data-year]');
   if (yearEl) yearEl.textContent = new Date().getFullYear();
 })();
+
+// Link cards (.project-card is an <a>): let people drag to highlight the text
+// inside them. Anchors are draggable by default, which starts a link drag
+// instead of a selection, and releasing a drag-selection would also follow the
+// link, so the drag is turned off and that click is swallowed. A plain click
+// (no drag) still opens the link as normal.
+(function () {
+  document.querySelectorAll('a.project-card').forEach(function (card) {
+    card.setAttribute('draggable', 'false');
+  });
+
+  var downAt = null;
+  document.addEventListener('mousedown', function (e) {
+    downAt = { x: e.clientX, y: e.clientY };
+  }, true);
+
+  document.addEventListener('click', function (e) {
+    var card = e.target.closest && e.target.closest('a.project-card');
+    if (!card || !downAt) return;
+    var dragged = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 4;
+    if (!dragged) return;
+    var sel = window.getSelection && window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.toString().trim()) return;
+    if (card.contains(sel.anchorNode) || card.contains(sel.focusNode)) e.preventDefault();
+  }, true);
+})();
