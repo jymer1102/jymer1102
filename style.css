@@ -1499,8 +1499,10 @@ cursor: url("/images/cursor/move.cur") 16 16, move;
   1. The clicked row's divider opens up: connect.js gives that row an extra
      margin underneath (--modal-h), so the rows below slide down and the card
      grows to match.
-  2. Once the space is open, the contents (email / phone, title, buttons)
-     settle into it one after another, directly on the card's surface.
+  2. As the space opens, the expansion itself uncovers the contents (email /
+     phone, title, buttons), which sit still on the card's surface: a clip
+     that opens with the same timing and curve as the gap reveals them top to
+     bottom, exactly as fast as the rows below are pushed away.
   3. The modal card then grows out from around those contents: it starts as a
      snug box hugging them and expands to its full size, gaining its border and
      shadow while the page behind it (card included) blurs and dims.
@@ -1630,29 +1632,30 @@ color: var(--text-3);
 word-break: break-all;
 }
 
-/* Step 2: the contents. Closing, they fade once the modal card has started
-   shrinking back; opening, they settle in one by one as soon as the space is open. */
+/* Step 2: the contents. They never move: the modal is clipped from the bottom
+   up and the clip opens in step with the gap (same 0.85s, same curve), so the
+   text is uncovered as the card expands. Once it is fully open the clip is
+   dropped, so the modal card's shadow can show. Closing, the contents simply
+   fade once the modal card has started shrinking back. */
+.phone-modal.is-visible .phone-modal-content {
+animation: modal-reveal 1s cubic-bezier(0.45, 0, 0.15, 1) both;
+}
+
+@keyframes modal-reveal {
+0%        { clip-path: inset(0 0 100% 0); }
+85%       { clip-path: inset(0 0 0 0); }
+85.1%, 100% { clip-path: inset(-100px); }
+}
+
 .phone-modal .phone-modal-content > * {
 opacity: 0;
-transform: translateY(8px);
-transition:
-  opacity 0.3s ease 0.3s,
-  transform 0.3s ease 0.3s;
+transition: opacity 0.3s ease 0.3s;
 }
 
 .phone-modal.is-visible .phone-modal-content > * {
 opacity: 1;
-transform: none;
-transition:
-  opacity 0.5s ease var(--d, 0.55s),
-  transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0.55s);
+transition: none;
 }
-
-.phone-modal-content > :nth-child(1) { --d: 0.55s; }
-.phone-modal-content > :nth-child(2) { --d: 0.61s; }
-.phone-modal-content > :nth-child(3) { --d: 0.67s; }
-.phone-modal-content > :nth-child(4) { --d: 0.73s; }
-.phone-modal-content > :nth-child(5) { --d: 0.79s; }
 
 /* Reduced motion: no waiting around (durations are already cut globally) */
 @media (prefers-reduced-motion: reduce) {
