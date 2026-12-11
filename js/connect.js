@@ -9,8 +9,9 @@
 
   // The card makes room for the modal. The row that was clicked gets extra
   // space underneath it (animated in CSS), so its divider opens up, the rows
-  // below slide down and the card grows to match. The modal sits in that gap,
-  // then lifts forward off the card while the page behind it blurs and dims.
+  // below slide down and the card grows to match. The modal's contents appear in
+  // that gap, then the modal's own card grows out from around them while the
+  // page behind it blurs and dims.
   // Closing runs all of it backwards.
   //
   // The modal itself is a fixed overlay, so this file only (1) tells CSS how
@@ -21,7 +22,7 @@
   const GAP = 16;          // space above and below the modal inside the card
   const MAX_W = 400;       // widest the modal gets (it never gets wider than the card)
   const EDGE = 16;         // keep the finished modal this far from the bottom of the screen
-  const CLOSE_MS = 1300;   // a little longer than the whole closing animation in CSS
+  const CLOSE_MS = 1600;   // a little longer than the whole closing animation in CSS
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   // Size the modal to fit inside the card and open a gap of the same height
