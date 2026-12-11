@@ -7,83 +7,84 @@
     phoneLink.dataset.modalTarget = 'phone-modal';
   }
 
-  // The modal drops down out of the divider line under the row that was
-  // clicked: it starts as a 1px line sitting exactly on that divider, then its
-  // bottom edge falls away until it is the full box. Closing runs it backwards,
-  // pulling the box back up into the line. This file only measures positions
-  // and hands them to CSS as variables; the animation itself is plain CSS
-  // transitions (see "Phone & Email Action Modals" in style.css).
-  const EDGE = 16;   // keep the modal this far from the screen edge
+  // The card makes room for the modal. The row that was clicked gets extra
+  // space underneath it (animated in CSS), so its divider opens up, the rows
+  // below slide down and the card grows to match. The modal sits in that gap,
+  // then lifts forward off the card while the page behind it blurs and dims.
+  // Closing runs all of it backwards.
+  //
+  // The modal itself is a fixed overlay, so this file only (1) tells CSS how
+  // tall the gap has to be and (2) keeps the modal lined up with the gap, every
+  // frame while it is open, which also keeps it attached to the card if the
+  // page scrolls. The animation itself is plain CSS transitions (see "Phone &
+  // Email Action Modals" in style.css).
+  const GAP = 16;          // space above and below the modal inside the card
+  const MAX_W = 400;       // widest the modal gets (it never gets wider than the card)
+  const EDGE = 16;         // keep the finished modal this far from the bottom of the screen
+  const CLOSE_MS = 1300;   // a little longer than the whole closing animation in CSS
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  const fit = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-
-  // The divider is the bottom border of the row (<li>) that holds the link
-  const dividerOf = (trigger) => {
-    const row = trigger.closest('li') || trigger;
-    const r = row.getBoundingClientRect();
-    return { left: r.left, right: r.right, y: r.bottom - 1 };
+  // Size the modal to fit inside the card and open a gap of the same height
+  const measure = (modal) => {
+    const row = modal._row;
+    const content = modal.querySelector('.phone-modal-content');
+    if (!row || !content) return 0;
+    content.style.width = `${Math.min(row.getBoundingClientRect().width, MAX_W)}px`;
+    const h = content.offsetHeight;
+    row.style.setProperty('--modal-h', `${h}px`);
+    return h;
   };
 
-  const place = (modal, trigger, anchor) => {
+  // Line the modal up with the gap under its row
+  const follow = (modal) => {
+    const row = modal._row;
     const content = modal.querySelector('.phone-modal-content');
-    if (!content) return;
-    const line = dividerOf(trigger);
+    if (!row || !content) return;
+    const r = row.getBoundingClientRect();
+    content.style.setProperty('--x', `${r.left + (r.width - content.offsetWidth) / 2}px`);
+    content.style.setProperty('--y', `${r.bottom + GAP}px`);
+  };
 
-    if (anchor) {
-      // Put the modal's top edge on the divider, as far as the screen allows
-      content.style.setProperty('--ax', '0px');
-      content.style.setProperty('--ay', '0px');
-      const base = content.getBoundingClientRect();
-      const view = modal.getBoundingClientRect();
-      const lineCx = (line.left + line.right) / 2;
-      const left = fit(lineCx - base.width / 2, EDGE, view.width - base.width - EDGE);
-      const top  = fit(line.y,                  EDGE, view.height - base.height - EDGE);
-      content.style.setProperty('--ax', `${left - base.left}px`);
-      content.style.setProperty('--ay', `${top - base.top}px`);
-    }
-
-    const cr = content.getBoundingClientRect();
-
-    // The 1px line the box grows from / collapses back to, measured inside the box
-    const y = fit(line.y, cr.top, cr.bottom - 1);
-    content.style.setProperty('--from-top',    `${y - cr.top}px`);
-    content.style.setProperty('--from-bottom', `${cr.bottom - (y + 1)}px`);
-    content.style.setProperty('--from-left',   `${line.left - cr.left}px`);
-    content.style.setProperty('--from-right',  `${cr.right - line.right}px`);
+  const startFollowing = (modal) => {
+    cancelAnimationFrame(modal._raf);
+    const tick = () => {
+      follow(modal);
+      modal._raf = requestAnimationFrame(tick);
+    };
+    tick();
   };
 
   const openModal = (modal, trigger) => {
-    const content = modal.querySelector('.phone-modal-content');
-    modal._activeTrigger = trigger;
+    const row = trigger.closest('li');
+    if (!row) return;
+    clearTimeout(modal._stopTimer);
+    modal._row = row;
 
-    if (content) {
-      // Measure and position with transitions off, commit it, then let it animate
-      modal.classList.add('is-positioning');
-      place(modal, trigger, true);
-      void content.offsetWidth;
-      modal.classList.remove('is-positioning');
-      void content.offsetWidth;
+    const h = measure(modal);
+    startFollowing(modal);
+
+    // If the finished modal would hang off the bottom of the screen, scroll it into view
+    const overflow = row.getBoundingClientRect().bottom + GAP + h + EDGE - window.innerHeight;
+    if (overflow > 0) {
+      window.scrollBy({ top: overflow, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
     }
 
+    row.classList.add('has-modal');
     modal.classList.add('is-visible');
   };
 
   const closeModal = (modal) => {
-    const trigger = modal._activeTrigger;
-    // The page may have moved since opening, so re-aim at the divider's current spot
-    if (trigger) place(modal, trigger, false);
+    if (modal._row) modal._row.classList.remove('has-modal');
     modal.classList.remove('is-visible');
+
+    // Keep the modal lined up until its closing animation has finished
+    clearTimeout(modal._stopTimer);
+    modal._stopTimer = setTimeout(() => cancelAnimationFrame(modal._raf), CLOSE_MS);
   };
 
-  // Keep an open modal anchored correctly if the window is resized
+  // Re-fit an open modal if the window is resized
   window.addEventListener('resize', () => {
-    document.querySelectorAll('.phone-modal.is-visible').forEach((modal) => {
-      if (!modal._activeTrigger) return;
-      modal.classList.add('is-positioning');
-      place(modal, modal._activeTrigger, true);
-      void modal.offsetWidth;
-      modal.classList.remove('is-positioning');
-    });
+    document.querySelectorAll('.phone-modal.is-visible').forEach((modal) => measure(modal));
   });
 
   // Open target modal from phone or any email link
