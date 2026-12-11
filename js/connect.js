@@ -12,7 +12,8 @@
   // below slide down and the card grows to match. That expansion uncovers the
   // modal's contents, then the modal's own card grows out from around them
   // while the page behind it blurs and dims.
-  // Closing runs all of it backwards.
+  // Closing runs all of it backwards: the modal card shrinks back around the
+  // contents, then the gap closes and covers them again.
   //
   // The modal itself is a fixed overlay, so this file only (1) tells CSS how
   // tall the gap has to be and (2) keeps the modal lined up with the gap, every
@@ -22,7 +23,7 @@
   const GAP = 16;          // space above and below the modal inside the card
   const MAX_W = 400;       // widest the modal gets (it never gets wider than the card)
   const EDGE = 16;         // keep the finished modal this far from the bottom of the screen
-  const CLOSE_MS = 1600;   // a little longer than the whole closing animation in CSS
+  const CLOSE_MS = 1900;   // a little longer than the whole closing animation in CSS
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   // Size the modal to fit inside the card and open a gap of the same height
@@ -123,15 +124,15 @@
     }
   });
 
-  // Copy email buttons (reads data-copy-email on each modal button)
-  document.querySelectorAll('[data-copy-email]').forEach((copyBtn) => {
+  // Copy buttons: email modals use data-copy-email, the phone modal uses data-copy-phone
+  document.querySelectorAll('[data-copy-email], [data-copy-phone]').forEach((copyBtn) => {
     const defaultHTML = copyBtn.innerHTML;
     let resetTimer;
 
     copyBtn.addEventListener('click', async () => {
       clearTimeout(resetTimer);
       try {
-        await navigator.clipboard.writeText(copyBtn.dataset.copyEmail);
+        await navigator.clipboard.writeText(copyBtn.dataset.copyEmail || copyBtn.dataset.copyPhone);
         copyBtn.innerHTML = '<re-icon icon="check-circle" weight="outline" decorative></re-icon> Copied!';
       } catch (err) {
         console.error('Copy failed:', err);
