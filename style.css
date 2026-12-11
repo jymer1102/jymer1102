@@ -1506,14 +1506,17 @@ cursor: url("/images/cursor/move.cur") 16 16, move;
   3. The modal card then grows out from around those contents: it starts as a
      snug box hugging them and expands to its full size, gaining its border and
      shadow while the page behind it (card included) blurs and dims.
-  Closing runs the same steps in reverse: the modal card shrinks back around the
-  contents, the contents fade, the backdrop clears, then the gap closes.
+  Closing runs the same steps in reverse: the modal card shrinks back to the
+  snug box around the contents (the backdrop clears with it), then the gap
+  closes and the same clip, running backwards in step with the gap, covers the
+  contents as the card shrinks back to its normal size.
   Everything that is timed lives in this block; connect.js only measures. */
 
-/* Step 1: the gap. Closing, it waits for the contents to fade before closing. */
+/* Step 1: the gap. Closing, it waits for the modal card to shrink back first,
+   then closes with the same 0.85s and curve as opening. */
 .connect-list li {
 margin-bottom: 0;
-transition: margin-bottom 0.85s cubic-bezier(0.45, 0, 0.15, 1) 0.6s;
+transition: margin-bottom 0.85s cubic-bezier(0.45, 0, 0.15, 1) 0.85s;
 }
 
 .connect-list li.has-modal {
@@ -1528,7 +1531,7 @@ inset: 0;
 z-index: 2000;
 visibility: hidden;
 pointer-events: none;
-transition: visibility 0s linear 0.8s;
+transition: visibility 0s linear 1.7s;
 }
 
 .phone-modal.is-visible {
@@ -1546,7 +1549,7 @@ background: rgba(10, 10, 12, 0.75);
 backdrop-filter: blur(8px);
 -webkit-backdrop-filter: blur(8px);
 opacity: 0;
-transition: opacity 0.5s ease 0.2s;
+transition: opacity 0.7s ease 0s;
 }
 
 .phone-modal.is-visible::before {
@@ -1586,15 +1589,15 @@ border-radius: var(--radius-md);
 background: linear-gradient(160deg, var(--bg-card-from), var(--bg-card-to));
 box-shadow: 0 0 0 rgba(0, 0, 0, 0);
 opacity: 0;
-/* closing: shrinks back around the contents first */
+/* closing: shrinks back to the snug box around the contents, fading out as it arrives */
 transition:
-  top 0.6s cubic-bezier(0.4, 0, 0.2, 1),
-  right 0.6s cubic-bezier(0.4, 0, 0.2, 1),
-  bottom 0.6s cubic-bezier(0.4, 0, 0.2, 1),
-  left 0.6s cubic-bezier(0.4, 0, 0.2, 1),
-  border-radius 0.6s cubic-bezier(0.4, 0, 0.2, 1),
-  opacity 0.45s ease 0.1s,
-  box-shadow 0.3s ease,
+  top 0.75s cubic-bezier(0.4, 0, 0.2, 1),
+  right 0.75s cubic-bezier(0.4, 0, 0.2, 1),
+  bottom 0.75s cubic-bezier(0.4, 0, 0.2, 1),
+  left 0.75s cubic-bezier(0.4, 0, 0.2, 1),
+  border-radius 0.75s cubic-bezier(0.4, 0, 0.2, 1),
+  opacity 0.4s ease 0.35s,
+  box-shadow 0.4s ease,
   border-color 0.4s ease;
 }
 
@@ -1632,29 +1635,30 @@ color: var(--text-3);
 word-break: break-all;
 }
 
-/* Step 2: the contents. They never move: the modal is clipped from the bottom
-   up and the clip opens in step with the gap (same 0.85s, same curve), so the
-   text is uncovered as the card expands. Once it is fully open the clip is
-   dropped, so the modal card's shadow can show. Closing, the contents simply
-   fade once the modal card has started shrinking back. */
+/* Step 2: the contents. They never move or fade: the modal is clipped from the
+   bottom up, and the clip moves in step with the gap (same 0.85s, same curve),
+   so the text is uncovered as the card expands and covered again as it shrinks.
+   Once fully open the clip is dropped, so the modal card's shadow can show. */
 .phone-modal.is-visible .phone-modal-content {
 animation: modal-reveal 1s cubic-bezier(0.45, 0, 0.15, 1) both;
 }
 
 @keyframes modal-reveal {
-0%        { clip-path: inset(0 0 100% 0); }
-85%       { clip-path: inset(0 0 0 0); }
+0%          { clip-path: inset(0 0 100% 0); }
+85%         { clip-path: inset(0 0 0 0); }
 85.1%, 100% { clip-path: inset(-100px); }
 }
 
-.phone-modal .phone-modal-content > * {
-opacity: 0;
-transition: opacity 0.3s ease 0.3s;
+/* Closing: the clip is left alone while the modal card shrinks back (0.85s),
+   then it closes over the contents as the gap closes. */
+.phone-modal:not(.is-visible) .phone-modal-content {
+animation: modal-conceal 1.7s cubic-bezier(0.45, 0, 0.15, 1) both;
 }
 
-.phone-modal.is-visible .phone-modal-content > * {
-opacity: 1;
-transition: none;
+@keyframes modal-conceal {
+0%, 50%   { clip-path: inset(-100px); }
+50.1%     { clip-path: inset(0 0 0 0); }
+100%      { clip-path: inset(0 0 100% 0); }
 }
 
 /* Reduced motion: no waiting around (durations are already cut globally) */
@@ -1665,6 +1669,10 @@ transition: none;
 .phone-modal::before,
 .phone-modal *::before {
 transition-delay: 0s !important;
+}
+
+.phone-modal-content {
+animation-delay: 0s !important;
 }
 }
 
