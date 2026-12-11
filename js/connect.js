@@ -7,71 +7,53 @@
     phoneLink.dataset.modalTarget = 'phone-modal';
   }
 
-  // The modal grows out of the link that was clicked. The link's text is
-  // swapped for the modal's own copy of it (same font, same spot) so it
-  // appears to stay put while the box grows around it and the rest unfolds
-  // from underneath. All the numbers below are only measured here; the
-  // animation itself is plain CSS transitions (see "Phone & Email Action
-  // Modals" in style.css).
-  const CLOSE_MS = 430;      // matches the closing transition length in CSS
-  const EDGE = 16;           // keep the modal this far from the screen edge
-  const PAD_X = 10;          // how far the starting box extends around the link
-  const PAD_Y = 6;
+  // The modal drops down out of the divider line under the row that was
+  // clicked: it starts as a 1px line sitting exactly on that divider, then its
+  // bottom edge falls away until it is the full box. Closing runs it backwards,
+  // pulling the box back up into the line. This file only measures positions
+  // and hands them to CSS as variables; the animation itself is plain CSS
+  // transitions (see "Phone & Email Action Modals" in style.css).
+  const EDGE = 16;   // keep the modal this far from the screen edge
+
+  const fit = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+  // The divider is the bottom border of the row (<li>) that holds the link
+  const dividerOf = (trigger) => {
+    const row = trigger.closest('li') || trigger;
+    const r = row.getBoundingClientRect();
+    return { left: r.left, right: r.right, y: r.bottom - 1 };
+  };
 
   const place = (modal, trigger, anchor) => {
     const content = modal.querySelector('.phone-modal-content');
     if (!content) return;
-    const meta = content.querySelector('.modal-email-meta');
+    const line = dividerOf(trigger);
 
     if (anchor) {
+      // Put the modal's top edge on the divider, as far as the screen allows
       content.style.setProperty('--ax', '0px');
       content.style.setProperty('--ay', '0px');
-      if (meta) {
-        const cs = getComputedStyle(trigger);
-        meta.style.fontSize = cs.fontSize;
-        content.style.setProperty('--meta-from', cs.color);
-      }
-    }
-
-    const tr = trigger.getBoundingClientRect();
-    const tcx = tr.left + tr.width / 2;
-    const tcy = tr.top + tr.height / 2;
-
-    if (anchor) {
-      // Put the modal where its email line lands on the link, as far as the screen allows
       const base = content.getBoundingClientRect();
       const view = modal.getBoundingClientRect();
-      const metaCy = meta ? meta.offsetTop + meta.offsetHeight / 2 : base.height / 2;
-      const fit = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-      const left = fit(tcx - base.width / 2, EDGE, view.width - base.width - EDGE);
-      const top  = fit(tcy - metaCy,         EDGE, view.height - base.height - EDGE);
+      const lineCx = (line.left + line.right) / 2;
+      const left = fit(lineCx - base.width / 2, EDGE, view.width - base.width - EDGE);
+      const top  = fit(line.y,                  EDGE, view.height - base.height - EDGE);
       content.style.setProperty('--ax', `${left - base.left}px`);
       content.style.setProperty('--ay', `${top - base.top}px`);
     }
 
     const cr = content.getBoundingClientRect();
 
-    // Where the email line has to start so it sits exactly on the link's text
-    if (meta) {
-      const mcx = cr.left + meta.offsetLeft + meta.offsetWidth / 2;
-      const mcy = cr.top + meta.offsetTop + meta.offsetHeight / 2;
-      content.style.setProperty('--mdx', `${tcx - mcx}px`);
-      content.style.setProperty('--mdy', `${tcy - mcy}px`);
-    }
-
-    // The box the animation grows from / shrinks back to: the link's own box
-    content.style.setProperty('--from-top',    `${tr.top - PAD_Y - cr.top}px`);
-    content.style.setProperty('--from-left',   `${tr.left - PAD_X - cr.left}px`);
-    content.style.setProperty('--from-right',  `${cr.right - (tr.right + PAD_X)}px`);
-    content.style.setProperty('--from-bottom', `${cr.bottom - (tr.bottom + PAD_Y)}px`);
+    // The 1px line the box grows from / collapses back to, measured inside the box
+    const y = fit(line.y, cr.top, cr.bottom - 1);
+    content.style.setProperty('--from-top',    `${y - cr.top}px`);
+    content.style.setProperty('--from-bottom', `${cr.bottom - (y + 1)}px`);
+    content.style.setProperty('--from-left',   `${line.left - cr.left}px`);
+    content.style.setProperty('--from-right',  `${cr.right - line.right}px`);
   };
 
   const openModal = (modal, trigger) => {
     const content = modal.querySelector('.phone-modal-content');
-    clearTimeout(modal._restoreTimer);
-    if (modal._activeTrigger && modal._activeTrigger !== trigger) {
-      modal._activeTrigger.style.visibility = '';
-    }
     modal._activeTrigger = trigger;
 
     if (content) {
@@ -83,22 +65,13 @@
       void content.offsetWidth;
     }
 
-    trigger.style.visibility = 'hidden';   // its text now lives in the modal
     modal.classList.add('is-visible');
   };
 
   const closeModal = (modal) => {
     const trigger = modal._activeTrigger;
-
-    if (trigger) {
-      // The page may have moved since opening, so re-aim at the link's current spot
-      place(modal, trigger, false);
-      clearTimeout(modal._restoreTimer);
-      modal._restoreTimer = setTimeout(() => {
-        trigger.style.visibility = '';
-      }, CLOSE_MS);
-    }
-
+    // The page may have moved since opening, so re-aim at the divider's current spot
+    if (trigger) place(modal, trigger, false);
     modal.classList.remove('is-visible');
   };
 
