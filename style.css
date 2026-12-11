@@ -1494,35 +1494,36 @@ cursor: url("/images/cursor/move.cur") 16 16, move;
 .resize-nesw { cursor: url("/images/cursor/diagonal-resize-2.cur") 16 16, nesw-resize; }
 
 /* Phone & Email Action Modals
-  The modal drops down out of the divider line under the clicked row. The box
-  starts as a 1px line sitting exactly on that divider (same colour), its
-  bottom edge falls away until it is the full modal, and the contents fade in
-  underneath. Closing runs it backwards: the contents lift away and the box is
-  pulled back up into the line.
-  connect.js positions the modal with --ax/--ay (offset) and sets --from-*
-  (the divider line, measured inside the box). Opening uses the .is-visible
-  timings, closing the base ones. */
+  The card makes room for the modal, then the modal lifts forward out of it.
+  1. The clicked row's divider opens up: connect.js gives that row an extra
+     margin underneath (--modal-h), so the rows below slide down and the card
+     grows to match.
+  2. The modal fades into the gap, which is part of the card at that point.
+  3. It comes forward: it scales up to full size and gains its shadow while the
+     page behind it (card included) blurs and dims.
+  4. The contents settle in one after another.
+  Closing runs the same steps in reverse, a little quicker.
+  Everything that is timed lives in this block; connect.js only measures. */
+
+/* Step 1: the gap. Closed, it waits for the modal to settle back before closing. */
+.connect-list li {
+margin-bottom: 0;
+transition: margin-bottom 0.85s cubic-bezier(0.45, 0, 0.15, 1) 0.4s;
+}
+
+.connect-list li.has-modal {
+margin-bottom: var(--modal-h, 0px);
+transition: margin-bottom 0.85s cubic-bezier(0.45, 0, 0.15, 1) 0s;
+}
+
+/* The overlay: a fixed layer that holds the backdrop and the modal */
 .phone-modal {
 position: fixed;
 inset: 0;
-display: flex;
-justify-content: center;
-align-items: center;
 z-index: 2000;
 visibility: hidden;
 pointer-events: none;
-transition: visibility 0s linear 0.45s;
-}
-
-.phone-modal::before {
-content: '';
-position: absolute;
-inset: 0;
-background: rgba(10, 10, 12, 0.75);
-backdrop-filter: blur(8px);
--webkit-backdrop-filter: blur(8px);
-opacity: 0;
-transition: opacity 0.4s var(--ease);
+transition: visibility 0s linear 0.7s;
 }
 
 .phone-modal.is-visible {
@@ -1531,80 +1532,68 @@ pointer-events: auto;
 transition: visibility 0s linear 0s;
 }
 
+/* Step 3: the backdrop fades in as the modal comes forward */
+.phone-modal::before {
+content: '';
+position: absolute;
+inset: 0;
+background: rgba(10, 10, 12, 0.75);
+backdrop-filter: blur(8px);
+-webkit-backdrop-filter: blur(8px);
+opacity: 0;
+transition: opacity 0.5s ease 0.15s;
+}
+
 .phone-modal.is-visible::before {
 opacity: 1;
-transition: opacity 0.32s var(--ease);
+transition: opacity 0.8s ease 0.45s;
 }
 
-/* While JS measures and positions, skip every transition */
-.phone-modal.is-positioning *,
-.phone-modal.is-positioning *::before {
-transition: none !important;
-}
-
+/* The modal sits in the gap. connect.js sets its width and --x/--y (the spot
+   under the clicked row), and keeps them current while it is open. */
 .phone-modal-content {
---ax: 0px;
---ay: 0px;
-position: relative;
+--x: 0px;
+--y: 0px;
+position: absolute;
+top: 0;
+left: 0;
+translate: var(--x) var(--y);
 isolation: isolate;
+box-sizing: border-box;
 padding: 32px;
-width: 90%;
-max-width: 400px;
+width: min(90%, 400px);
 text-align: center;
-transform: translate(var(--ax), var(--ay));
 }
 
-/* The box itself. Closed, it is only a top border: a 1px line the width of the
-   divider, in the divider's colour. Open, it is the full card. */
+/* The box: settles back into the card when closing, comes forward when opening */
 .phone-modal-content::before {
 content: '';
 position: absolute;
+inset: 0;
 z-index: -1;
-top: var(--from-top, 0px);
-right: var(--from-right, 0px);
-bottom: var(--from-bottom, 0px);
-left: var(--from-left, 0px);
-border-style: solid;
-border-color: var(--border);
-border-width: 1px 0 0 0;
-border-radius: 0;
+border: 1px solid var(--border);
+border-radius: var(--radius-lg);
 background: linear-gradient(160deg, var(--bg-card-from), var(--bg-card-to));
 box-shadow: 0 0 0 rgba(0, 0, 0, 0);
 opacity: 0;
-/* closing: pulled back up into the line, then the line fades out */
+transform: scale(0.94);
 transition:
-  top 0.42s cubic-bezier(0.4, 0, 0.2, 1),
-  right 0.42s cubic-bezier(0.4, 0, 0.2, 1),
-  bottom 0.42s cubic-bezier(0.4, 0, 0.2, 1),
-  left 0.42s cubic-bezier(0.4, 0, 0.2, 1),
-  border-width 0.42s cubic-bezier(0.4, 0, 0.2, 1),
-  border-color 0.42s ease,
-  border-radius 0.42s cubic-bezier(0.4, 0, 0.2, 1),
-  box-shadow 0.25s ease,
-  opacity 0.14s ease 0.3s;
+  opacity 0.45s ease 0.1s,
+  transform 0.5s cubic-bezier(0.4, 0, 0.2, 1) 0.1s,
+  box-shadow 0.4s ease,
+  border-color 0.4s ease;
 }
 
 .phone-modal.is-visible .phone-modal-content::before {
-top: 0;
-right: 0;
-bottom: 0;
-left: 0;
-border-width: 1px;
-border-color: var(--border-hover);
-border-radius: var(--radius-lg);
-box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
 opacity: 1;
-/* opening: the line appears at once, then the bottom edge drops away */
+transform: none;
+border-color: var(--border-hover);
+box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
 transition:
-  top 0.6s cubic-bezier(0.32, 0.72, 0, 1),
-  right 0.6s cubic-bezier(0.32, 0.72, 0, 1),
-  bottom 0.6s cubic-bezier(0.32, 0.72, 0, 1),
-  left 0.6s cubic-bezier(0.32, 0.72, 0, 1),
-  border-width 0.6s cubic-bezier(0.32, 0.72, 0, 1),
-  border-color 0.4s ease,
-  border-radius 0.6s cubic-bezier(0.32, 0.72, 0, 1),
-  box-shadow 0.5s ease 0.1s,
-  opacity 0.05s ease;
+  opacity 0.6s ease 0.5s,
+  transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.5s,
+  box-shadow 0.8s ease 0.6s,
+  border-color 0.6s ease 0.5s;
 }
 
 /* The email / phone line at the top of the modal */
@@ -1620,28 +1609,40 @@ color: var(--text-3);
 word-break: break-all;
 }
 
-/* Everything inside lifts away on close, and falls in with the box on open */
+/* Step 4: the contents. They fade out first when closing, and settle in one by
+   one once the box is on its way forward. */
 .phone-modal .phone-modal-content > * {
 opacity: 0;
-transform: translateY(-14px);
+transform: translateY(8px);
 transition:
-  opacity 0.14s ease,
-  transform 0.25s ease;
+  opacity 0.25s ease,
+  transform 0.3s ease;
 }
 
 .phone-modal.is-visible .phone-modal-content > * {
 opacity: 1;
 transform: none;
 transition:
-  opacity 0.35s ease var(--d, 0.1s),
-  transform 0.55s cubic-bezier(0.32, 0.72, 0, 1) var(--d, 0.1s);
+  opacity 0.5s ease var(--d, 0.7s),
+  transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0.7s);
 }
 
-.phone-modal-content > :nth-child(1) { --d: 0.10s; }
-.phone-modal-content > :nth-child(2) { --d: 0.15s; }
-.phone-modal-content > :nth-child(3) { --d: 0.20s; }
-.phone-modal-content > :nth-child(4) { --d: 0.25s; }
-.phone-modal-content > :nth-child(5) { --d: 0.30s; }
+.phone-modal-content > :nth-child(1) { --d: 0.70s; }
+.phone-modal-content > :nth-child(2) { --d: 0.76s; }
+.phone-modal-content > :nth-child(3) { --d: 0.82s; }
+.phone-modal-content > :nth-child(4) { --d: 0.88s; }
+.phone-modal-content > :nth-child(5) { --d: 0.94s; }
+
+/* Reduced motion: no waiting around (durations are already cut globally) */
+@media (prefers-reduced-motion: reduce) {
+.connect-list li,
+.phone-modal,
+.phone-modal *,
+.phone-modal::before,
+.phone-modal *::before {
+transition-delay: 0s !important;
+}
+}
 
 .phone-modal-content h3 {
 font-family: var(--font-display);
