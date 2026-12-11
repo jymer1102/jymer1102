@@ -1494,21 +1494,24 @@ cursor: url("/images/cursor/move.cur") 16 16, move;
 .resize-nesw { cursor: url("/images/cursor/diagonal-resize-2.cur") 16 16, nesw-resize; }
 
 /* Phone & Email Action Modals
-  The card makes room for the modal, then the modal lifts forward out of it.
+  The card makes room, the modal's contents appear in that space, and then the
+  modal's own card grows out from around them.
   1. The clicked row's divider opens up: connect.js gives that row an extra
      margin underneath (--modal-h), so the rows below slide down and the card
      grows to match.
-  2. The modal fades into the gap, which is part of the card at that point.
-  3. It comes forward: it scales up to full size and gains its shadow while the
-     page behind it (card included) blurs and dims.
-  4. The contents settle in one after another.
-  Closing runs the same steps in reverse, a little quicker.
+  2. Once the space is open, the contents (email / phone, title, buttons)
+     settle into it one after another, directly on the card's surface.
+  3. The modal card then grows out from around those contents: it starts as a
+     snug box hugging them and expands to its full size, gaining its border and
+     shadow while the page behind it (card included) blurs and dims.
+  Closing runs the same steps in reverse: the modal card shrinks back around the
+  contents, the contents fade, the backdrop clears, then the gap closes.
   Everything that is timed lives in this block; connect.js only measures. */
 
-/* Step 1: the gap. Closed, it waits for the modal to settle back before closing. */
+/* Step 1: the gap. Closing, it waits for the contents to fade before closing. */
 .connect-list li {
 margin-bottom: 0;
-transition: margin-bottom 0.85s cubic-bezier(0.45, 0, 0.15, 1) 0.4s;
+transition: margin-bottom 0.85s cubic-bezier(0.45, 0, 0.15, 1) 0.6s;
 }
 
 .connect-list li.has-modal {
@@ -1523,7 +1526,7 @@ inset: 0;
 z-index: 2000;
 visibility: hidden;
 pointer-events: none;
-transition: visibility 0s linear 0.7s;
+transition: visibility 0s linear 0.8s;
 }
 
 .phone-modal.is-visible {
@@ -1532,7 +1535,7 @@ pointer-events: auto;
 transition: visibility 0s linear 0s;
 }
 
-/* Step 3: the backdrop fades in as the modal comes forward */
+/* The backdrop fades in as the modal card grows */
 .phone-modal::before {
 content: '';
 position: absolute;
@@ -1541,12 +1544,12 @@ background: rgba(10, 10, 12, 0.75);
 backdrop-filter: blur(8px);
 -webkit-backdrop-filter: blur(8px);
 opacity: 0;
-transition: opacity 0.5s ease 0.15s;
+transition: opacity 0.5s ease 0.2s;
 }
 
 .phone-modal.is-visible::before {
 opacity: 1;
-transition: opacity 0.8s ease 0.45s;
+transition: opacity 0.8s ease 0.85s;
 }
 
 /* The modal sits in the gap. connect.js sets its width and --x/--y (the spot
@@ -1565,35 +1568,53 @@ width: min(90%, 400px);
 text-align: center;
 }
 
-/* The box: settles back into the card when closing, comes forward when opening */
+/* Step 3: the modal card. Closed, it is a snug box hugging the contents (the
+   padding is 32px, so 28px in is just outside them) and invisible. Open, it
+   has grown out to the full size. */
 .phone-modal-content::before {
 content: '';
 position: absolute;
-inset: 0;
+top: 28px;
+right: 28px;
+bottom: 28px;
+left: 28px;
 z-index: -1;
 border: 1px solid var(--border);
-border-radius: var(--radius-lg);
+border-radius: var(--radius-md);
 background: linear-gradient(160deg, var(--bg-card-from), var(--bg-card-to));
 box-shadow: 0 0 0 rgba(0, 0, 0, 0);
 opacity: 0;
-transform: scale(0.94);
+/* closing: shrinks back around the contents first */
 transition:
+  top 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+  right 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+  bottom 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+  left 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+  border-radius 0.6s cubic-bezier(0.4, 0, 0.2, 1),
   opacity 0.45s ease 0.1s,
-  transform 0.5s cubic-bezier(0.4, 0, 0.2, 1) 0.1s,
-  box-shadow 0.4s ease,
+  box-shadow 0.3s ease,
   border-color 0.4s ease;
 }
 
 .phone-modal.is-visible .phone-modal-content::before {
-opacity: 1;
-transform: none;
+top: 0;
+right: 0;
+bottom: 0;
+left: 0;
+border-radius: var(--radius-lg);
 border-color: var(--border-hover);
 box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+opacity: 1;
+/* opening: waits for the contents, then grows outward */
 transition:
-  opacity 0.6s ease 0.5s,
-  transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.5s,
-  box-shadow 0.8s ease 0.6s,
-  border-color 0.6s ease 0.5s;
+  top 1s cubic-bezier(0.4, 0, 0.2, 1) 0.85s,
+  right 1s cubic-bezier(0.4, 0, 0.2, 1) 0.85s,
+  bottom 1s cubic-bezier(0.4, 0, 0.2, 1) 0.85s,
+  left 1s cubic-bezier(0.4, 0, 0.2, 1) 0.85s,
+  border-radius 1s cubic-bezier(0.4, 0, 0.2, 1) 0.85s,
+  opacity 0.7s ease 0.85s,
+  box-shadow 0.9s ease 1.05s,
+  border-color 0.6s ease 0.85s;
 }
 
 /* The email / phone line at the top of the modal */
@@ -1609,29 +1630,29 @@ color: var(--text-3);
 word-break: break-all;
 }
 
-/* Step 4: the contents. They fade out first when closing, and settle in one by
-   one once the box is on its way forward. */
+/* Step 2: the contents. Closing, they fade once the modal card has started
+   shrinking back; opening, they settle in one by one as soon as the space is open. */
 .phone-modal .phone-modal-content > * {
 opacity: 0;
 transform: translateY(8px);
 transition:
-  opacity 0.25s ease,
-  transform 0.3s ease;
+  opacity 0.3s ease 0.3s,
+  transform 0.3s ease 0.3s;
 }
 
 .phone-modal.is-visible .phone-modal-content > * {
 opacity: 1;
 transform: none;
 transition:
-  opacity 0.5s ease var(--d, 0.7s),
-  transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0.7s);
+  opacity 0.5s ease var(--d, 0.55s),
+  transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0.55s);
 }
 
-.phone-modal-content > :nth-child(1) { --d: 0.70s; }
-.phone-modal-content > :nth-child(2) { --d: 0.76s; }
-.phone-modal-content > :nth-child(3) { --d: 0.82s; }
-.phone-modal-content > :nth-child(4) { --d: 0.88s; }
-.phone-modal-content > :nth-child(5) { --d: 0.94s; }
+.phone-modal-content > :nth-child(1) { --d: 0.55s; }
+.phone-modal-content > :nth-child(2) { --d: 0.61s; }
+.phone-modal-content > :nth-child(3) { --d: 0.67s; }
+.phone-modal-content > :nth-child(4) { --d: 0.73s; }
+.phone-modal-content > :nth-child(5) { --d: 0.79s; }
 
 /* Reduced motion: no waiting around (durations are already cut globally) */
 @media (prefers-reduced-motion: reduce) {
