@@ -9,9 +9,9 @@
 
   // The card makes room for the modal. The row that was clicked gets extra
   // space underneath it (animated in CSS), so its divider opens up, the rows
-  // below slide down and the card grows to match. The modal's contents appear in
-  // that gap, then the modal's own card grows out from around them while the
-  // page behind it blurs and dims.
+  // below slide down and the card grows to match. That expansion uncovers the
+  // modal's contents, then the modal's own card grows out from around them
+  // while the page behind it blurs and dims.
   // Closing runs all of it backwards.
   //
   // The modal itself is a fixed overlay, so this file only (1) tells CSS how
