@@ -106,13 +106,16 @@ page_js: connect
 <div class="modal-email-meta">+1 (417) 677-1355</div>
 <h3>Contact via Phone</h3>
 <p>Choose an option below:</p>
-<div class="phone-modal-actions">
+<div class="phone-modal-actions stack">
 <a href="tel:+14176771355" class="modal-btn call-btn">
 <re-icon icon="phone" weight="outline" decorative></re-icon> Call
 </a>
 <a href="sms:+14176771355" class="modal-btn text-btn">
 <re-icon icon="chat-dots" weight="outline" decorative></re-icon> Text
 </a>
+<button id="copy-phone-btn" type="button" class="modal-btn text-btn" data-copy-phone="+1 (417) 677-1355">
+<re-icon icon="copy" weight="outline" decorative></re-icon> Copy Number
+</button>
 </div>
 <button id="close-modal" class="modal-close-btn">Cancel</button>
 </div>
