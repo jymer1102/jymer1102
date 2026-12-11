@@ -17,8 +17,8 @@
 
   /* ── Tunables ──────────────────────────────────────────────────────────── */
   const SELECTORS    = '.split-card, .project-card, .connect-panel, .form-container';
-  const MAX_TILT     = 13;     // pointer tilt, degrees
-  const LIFT_PX      = 12;     // max translateZ on pointer tilt
+  const MAX_TILT     = 10;     // pointer tilt, degrees
+  const LIFT_PX      = 9;      // max translateZ on pointer tilt
   const PERSPECTIVE  = 900;    // px
   const SNAP_DUR     = '0.55s';
   const SNAP_FN      = 'cubic-bezier(0.22, 0.8, 0.28, 1)';
@@ -26,7 +26,7 @@
   const MOVE_FN      = 'ease-out';
 
   /* scroll-tilt tunables */
-  const SCROLL_MAX_TILT  = 14;
+  const SCROLL_MAX_TILT  = 11;
   const SCROLL_MAX_VEL   = 1800;
   const SCROLL_DECAY     = 0.88;
 
