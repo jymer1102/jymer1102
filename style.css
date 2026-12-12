@@ -999,6 +999,17 @@ color: var(--accent-bright);
 text-shadow: 0 0 10px var(--accent-glow);
 }
 
+/* The Connect page values are links, and links are draggable by default, so a
+   click-and-drag on them starts a link drag instead of a text highlight (and
+   iPhone long-press shows a link preview instead of selection handles). Turn
+   both off so the text can be highlighted like everything else. */
+.connect-value {
+-webkit-user-drag: none;
+-webkit-touch-callout: none;
+-webkit-user-select: text;
+user-select: text;
+}
+
 /* Contact Form Section */
 .contact-section {
 width: 100%;
