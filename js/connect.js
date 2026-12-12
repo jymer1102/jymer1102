@@ -7,86 +7,110 @@
     phoneLink.dataset.modalTarget = 'phone-modal';
   }
 
-  // The card makes room for the modal. The row that was clicked gets extra
-  // space underneath it (animated in CSS), so its divider opens up, the rows
-  // below slide down and the card grows to match. That expansion uncovers the
-  // modal's contents, then the modal's own card grows out from around them
-  // while the page behind it blurs and dims.
-  // Closing runs all of it backwards: the modal card shrinks back around the
-  // contents, then the gap closes and covers them again.
-  //
-  // The modal itself is a fixed overlay, so this file only (1) tells CSS how
-  // tall the gap has to be and (2) keeps the modal lined up with the gap, every
-  // frame while it is open, which also keeps it attached to the card if the
-  // page scrolls. The animation itself is plain CSS transitions (see "Phone &
-  // Email Action Modals" in style.css).
-  const GAP = 16;          // space above and below the modal inside the card
-  const MAX_W = 400;       // widest the modal gets (it never gets wider than the card)
-  const EDGE = 16;         // keep the finished modal this far from the bottom of the screen
-  const CLOSE_MS = 1900;   // a little longer than the whole closing animation in CSS
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // The modal grows out of the link that was clicked. The link's text is
+  // swapped for the modal's own copy of it (same font, same spot) so it
+  // appears to stay put while the box grows around it and the rest unfolds
+  // from underneath. All the numbers below are only measured here; the
+  // animation itself is plain CSS transitions (see "Phone & Email Action
+  // Modals" in style.css).
+  const CLOSE_MS = 430;      // matches the closing transition length in CSS
+  const EDGE = 16;           // keep the modal this far from the screen edge
+  const PAD_X = 10;          // how far the starting box extends around the link
+  const PAD_Y = 6;
 
-  // Size the modal to fit inside the card and open a gap of the same height
-  const measure = (modal) => {
-    const row = modal._row;
+  const place = (modal, trigger, anchor) => {
     const content = modal.querySelector('.phone-modal-content');
-    if (!row || !content) return 0;
-    content.style.width = `${Math.min(row.getBoundingClientRect().width, MAX_W)}px`;
-    const h = content.offsetHeight;
-    row.style.setProperty('--modal-h', `${h}px`);
-    return h;
-  };
+    if (!content) return;
+    const meta = content.querySelector('.modal-email-meta');
 
-  // Line the modal up with the gap under its row
-  const follow = (modal) => {
-    const row = modal._row;
-    const content = modal.querySelector('.phone-modal-content');
-    if (!row || !content) return;
-    const r = row.getBoundingClientRect();
-    content.style.setProperty('--x', `${r.left + (r.width - content.offsetWidth) / 2}px`);
-    content.style.setProperty('--y', `${r.bottom + GAP}px`);
-  };
+    if (anchor) {
+      content.style.setProperty('--ax', '0px');
+      content.style.setProperty('--ay', '0px');
+      if (meta) {
+        const cs = getComputedStyle(trigger);
+        meta.style.fontSize = cs.fontSize;
+        content.style.setProperty('--meta-from', cs.color);
+      }
+    }
 
-  const startFollowing = (modal) => {
-    cancelAnimationFrame(modal._raf);
-    const tick = () => {
-      follow(modal);
-      modal._raf = requestAnimationFrame(tick);
-    };
-    tick();
+    const tr = trigger.getBoundingClientRect();
+    const tcx = tr.left + tr.width / 2;
+    const tcy = tr.top + tr.height / 2;
+
+    if (anchor) {
+      // Put the modal where its email line lands on the link, as far as the screen allows
+      const base = content.getBoundingClientRect();
+      const view = modal.getBoundingClientRect();
+      const metaCy = meta ? meta.offsetTop + meta.offsetHeight / 2 : base.height / 2;
+      const fit = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const left = fit(tcx - base.width / 2, EDGE, view.width - base.width - EDGE);
+      const top  = fit(tcy - metaCy,         EDGE, view.height - base.height - EDGE);
+      content.style.setProperty('--ax', `${left - base.left}px`);
+      content.style.setProperty('--ay', `${top - base.top}px`);
+    }
+
+    const cr = content.getBoundingClientRect();
+
+    // Where the email line has to start so it sits exactly on the link's text
+    if (meta) {
+      const mcx = cr.left + meta.offsetLeft + meta.offsetWidth / 2;
+      const mcy = cr.top + meta.offsetTop + meta.offsetHeight / 2;
+      content.style.setProperty('--mdx', `${tcx - mcx}px`);
+      content.style.setProperty('--mdy', `${tcy - mcy}px`);
+    }
+
+    // The box the animation grows from / shrinks back to: the link's own box
+    content.style.setProperty('--from-top',    `${tr.top - PAD_Y - cr.top}px`);
+    content.style.setProperty('--from-left',   `${tr.left - PAD_X - cr.left}px`);
+    content.style.setProperty('--from-right',  `${cr.right - (tr.right + PAD_X)}px`);
+    content.style.setProperty('--from-bottom', `${cr.bottom - (tr.bottom + PAD_Y)}px`);
   };
 
   const openModal = (modal, trigger) => {
-    const row = trigger.closest('li');
-    if (!row) return;
-    clearTimeout(modal._stopTimer);
-    modal._row = row;
+    const content = modal.querySelector('.phone-modal-content');
+    clearTimeout(modal._restoreTimer);
+    if (modal._activeTrigger && modal._activeTrigger !== trigger) {
+      modal._activeTrigger.style.visibility = '';
+    }
+    modal._activeTrigger = trigger;
 
-    const h = measure(modal);
-    startFollowing(modal);
-
-    // If the finished modal would hang off the bottom of the screen, scroll it into view
-    const overflow = row.getBoundingClientRect().bottom + GAP + h + EDGE - window.innerHeight;
-    if (overflow > 0) {
-      window.scrollBy({ top: overflow, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+    if (content) {
+      // Measure and position with transitions off, commit it, then let it animate
+      modal.classList.add('is-positioning');
+      place(modal, trigger, true);
+      void content.offsetWidth;
+      modal.classList.remove('is-positioning');
+      void content.offsetWidth;
     }
 
-    row.classList.add('has-modal');
+    trigger.style.visibility = 'hidden';   // its text now lives in the modal
     modal.classList.add('is-visible');
   };
 
   const closeModal = (modal) => {
-    if (modal._row) modal._row.classList.remove('has-modal');
-    modal.classList.remove('is-visible');
+    const trigger = modal._activeTrigger;
 
-    // Keep the modal lined up until its closing animation has finished
-    clearTimeout(modal._stopTimer);
-    modal._stopTimer = setTimeout(() => cancelAnimationFrame(modal._raf), CLOSE_MS);
+    if (trigger) {
+      // The page may have moved since opening, so re-aim at the link's current spot
+      place(modal, trigger, false);
+      clearTimeout(modal._restoreTimer);
+      modal._restoreTimer = setTimeout(() => {
+        trigger.style.visibility = '';
+      }, CLOSE_MS);
+    }
+
+    modal.classList.remove('is-visible');
   };
 
-  // Re-fit an open modal if the window is resized
+  // Keep an open modal anchored correctly if the window is resized
   window.addEventListener('resize', () => {
-    document.querySelectorAll('.phone-modal.is-visible').forEach((modal) => measure(modal));
+    document.querySelectorAll('.phone-modal.is-visible').forEach((modal) => {
+      if (!modal._activeTrigger) return;
+      modal.classList.add('is-positioning');
+      place(modal, modal._activeTrigger, true);
+      void modal.offsetWidth;
+      modal.classList.remove('is-positioning');
+    });
   });
 
   // Open target modal from phone or any email link
@@ -124,15 +148,15 @@
     }
   });
 
-  // Copy buttons: email modals use data-copy-email, the phone modal uses data-copy-phone
-  document.querySelectorAll('[data-copy-email], [data-copy-phone]').forEach((copyBtn) => {
+  // Copy email buttons (reads data-copy-email on each modal button)
+  document.querySelectorAll('[data-copy-email]').forEach((copyBtn) => {
     const defaultHTML = copyBtn.innerHTML;
     let resetTimer;
 
     copyBtn.addEventListener('click', async () => {
       clearTimeout(resetTimer);
       try {
-        await navigator.clipboard.writeText(copyBtn.dataset.copyEmail || copyBtn.dataset.copyPhone);
+        await navigator.clipboard.writeText(copyBtn.dataset.copyEmail);
         copyBtn.innerHTML = '<re-icon icon="check-circle" weight="outline" decorative></re-icon> Copied!';
       } catch (err) {
         console.error('Copy failed:', err);
@@ -146,30 +170,233 @@
 })();
 
 // --- Glowing form fields ---
+// The real <input>/<textarea> is invisible and sits on top; what you see is a
+// mirror of its text. The mirror also draws the caret where the real caret is
+// and the highlight over whatever is selected, using the same colors as the
+// site-wide ::selection (and so the same look as the Playground).
 (function () {
   document.querySelectorAll('.glow-input-wrapper').forEach(wrapper => {
     const hiddenInput = wrapper.querySelector('.glow-input-hidden');
     const displayText = wrapper.querySelector('.display-text');
     const displayBox = wrapper.querySelector('.glow-input-display');
     const caret = wrapper.querySelector('.custom-caret');
+    caret.remove();
+    caret.style.display = 'inline-block';
+    // Stray whitespace from the HTML would show up as a blank line in the mirror
+    Array.from(displayBox.childNodes).forEach(n => {
+      if (n.nodeType === 3 && !n.textContent.trim()) n.remove();
+    });
 
-    hiddenInput.addEventListener('input', () => {
-      displayText.textContent = hiddenInput.value;
+    let lastKey = '';
+    let queued = false;
+
+    const render = (force) => {
+      queued = false;
+      const value = hiddenInput.value;
+      const focused = document.activeElement === hiddenInput;
+      const start = focused ? (hiddenInput.selectionStart ?? value.length) : -1;
+      const end = focused ? (hiddenInput.selectionEnd ?? start) : -1;
+      const key = `${focused}|${start}|${end}|${value}`;
+      if (!force && key === lastKey) return;
+      lastKey = key;
+
+      displayText.textContent = '';
+      if (!focused) {
+        displayText.textContent = value;
+      } else if (start === end) {
+        displayText.append(value.slice(0, start), caret, value.slice(start));
+      } else {
+        const mark = document.createElement('mark');
+        mark.className = 'glow-selection';
+        mark.textContent = value.slice(start, end);
+        displayText.append(value.slice(0, start), mark, value.slice(end));
+      }
       displayBox.scrollTop = hiddenInput.scrollTop;
+    };
+
+    // Selection changes arrive from many places (keys, mouse drags, select-all,
+    // touch handles), so just re-check on a frame after any of them.
+    const queue = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => render(false));
+    };
+
+    ['input', 'keydown', 'keyup', 'select', 'pointerdown', 'pointermove', 'pointerup', 'click', 'dblclick', 'touchend']
+      .forEach(type => hiddenInput.addEventListener(type, queue));
+    document.addEventListener('selectionchange', () => {
+      if (document.activeElement === hiddenInput) queue();
     });
 
     hiddenInput.addEventListener('scroll', () => {
       displayBox.scrollTop = hiddenInput.scrollTop;
     });
+    hiddenInput.addEventListener('focus', () => render(true));
+    hiddenInput.addEventListener('blur', () => render(true));
 
-    hiddenInput.addEventListener('focus', () => {
-      caret.style.display = 'inline-block';
-    });
-
-    hiddenInput.addEventListener('blur', () => {
-      caret.style.display = 'none';
-    });
+    // form.reset() and the script clearing the field both go through here
+    wrapper.closest('form')?.addEventListener('reset', () => setTimeout(() => render(true), 0));
+    render(true);
   });
+
+  // The email box is a text box (browsers hide the caret/selection position of
+  // type="email" boxes, which the highlight needs), so check the address here.
+  const email = document.getElementById('email');
+  if (email) {
+    const check = () => {
+      const v = email.value.trim();
+      const ok = !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+      email.setCustomValidity(ok ? '' : 'Please enter a valid email address.');
+    };
+    email.addEventListener('input', check);
+    check();
+  }
+})();
+
+// --- Subject dropdown (replaces the browser's own select menu) ---
+// The real <select> stays in the form (hidden) so the submitted value and
+// form.reset() keep working; this just draws and drives a custom one.
+(function () {
+  const select = document.getElementById('subject');
+  if (!select) return;
+
+  const group = select.closest('.form-group');
+  const label = group.querySelector('label');
+  const form = select.form;
+
+  const wrap = document.createElement('div');
+  wrap.className = 'fancy-select';
+
+  const trigger = document.createElement('button');
+  trigger.type = 'button';
+  trigger.id = 'subject-trigger';
+  trigger.className = 'form-control fancy-select-trigger';
+  trigger.setAttribute('aria-haspopup', 'listbox');
+  trigger.setAttribute('aria-expanded', 'false');
+  trigger.setAttribute('aria-controls', 'subject-listbox');
+  trigger.innerHTML =
+    '<span class="fancy-select-value"></span>' +
+    '<span class="fancy-select-arrow" aria-hidden="true"><i></i><i></i></span>';
+  const valueEl = trigger.querySelector('.fancy-select-value');
+
+  label.id = label.id || 'subject-label';
+  label.setAttribute('for', trigger.id);
+
+  const list = document.createElement('ul');
+  list.id = 'subject-listbox';
+  list.className = 'fancy-select-menu';
+  list.setAttribute('role', 'listbox');
+  list.setAttribute('tabindex', '-1');
+  list.setAttribute('aria-labelledby', label.id);
+
+  const items = Array.from(select.options).map((opt, i) => {
+    const li = document.createElement('li');
+    li.className = 'fancy-select-option';
+    li.id = `subject-option-${i}`;
+    li.setAttribute('role', 'option');
+    li.dataset.value = opt.value;
+    li.textContent = opt.textContent;
+    list.appendChild(li);
+    return li;
+  });
+
+  select.classList.add('select-native');
+  select.tabIndex = -1;
+  select.setAttribute('aria-hidden', 'true');
+
+  select.insertAdjacentElement('afterend', wrap);
+  wrap.append(trigger, list, select);
+
+  let active = 0;
+
+  const setActive = (i, scroll = true) => {
+    active = (i + items.length) % items.length;
+    items.forEach((li, n) => li.classList.toggle('is-active', n === active));
+    list.setAttribute('aria-activedescendant', items[active].id);
+    if (scroll) items[active].scrollIntoView({ block: 'nearest' });
+  };
+
+  const syncFromSelect = () => {
+    const idx = Math.max(0, select.selectedIndex);
+    valueEl.textContent = select.options[idx].textContent;
+    items.forEach((li, n) => li.setAttribute('aria-selected', String(n === idx)));
+    active = idx;
+  };
+
+  const isOpen = () => wrap.classList.contains('is-open');
+
+  const open = () => {
+    if (isOpen()) return;
+    wrap.classList.add('is-open');
+    trigger.setAttribute('aria-expanded', 'true');
+    setActive(select.selectedIndex < 0 ? 0 : select.selectedIndex);
+    list.focus({ preventScroll: true });
+  };
+
+  const close = (refocus = true) => {
+    if (!isOpen()) return;
+    wrap.classList.remove('is-open');
+    trigger.setAttribute('aria-expanded', 'false');
+    if (refocus) trigger.focus({ preventScroll: true });
+  };
+
+  const choose = (i) => {
+    if (select.selectedIndex !== i) {
+      select.selectedIndex = i;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    syncFromSelect();
+    close();
+  };
+
+  trigger.addEventListener('click', () => (isOpen() ? close(false) : open()));
+  trigger.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      open();
+    }
+  });
+
+  items.forEach((li, i) => {
+    li.addEventListener('mousemove', () => { if (active !== i) setActive(i, false); });
+    li.addEventListener('click', () => choose(i));
+  });
+
+  let typed = '';
+  let typedTimer;
+  list.addEventListener('keydown', (e) => {
+    switch (e.key) {
+      case 'ArrowDown': e.preventDefault(); setActive(active + 1); break;
+      case 'ArrowUp':   e.preventDefault(); setActive(active - 1); break;
+      case 'Home':      e.preventDefault(); setActive(0); break;
+      case 'End':       e.preventDefault(); setActive(items.length - 1); break;
+      case 'Enter':
+      case ' ':         e.preventDefault(); choose(active); break;
+      case 'Escape':    e.preventDefault(); e.stopPropagation(); close(); break;
+      case 'Tab':       close(false); break;
+      default:
+        if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          clearTimeout(typedTimer);
+          typed += e.key.toLowerCase();
+          typedTimer = setTimeout(() => { typed = ''; }, 600);
+          const from = typed.length === 1 ? active + 1 : active;
+          for (let n = 0; n < items.length; n++) {
+            const idx = (from + n) % items.length;
+            if (items[idx].textContent.toLowerCase().startsWith(typed)) { setActive(idx); break; }
+          }
+        }
+    }
+  });
+
+  document.addEventListener('pointerdown', (e) => {
+    if (isOpen() && !wrap.contains(e.target)) close(false);
+  });
+  wrap.addEventListener('focusout', (e) => {
+    if (isOpen() && !wrap.contains(e.relatedTarget) && e.relatedTarget) close(false);
+  });
+
+  if (form) form.addEventListener('reset', () => setTimeout(syncFromSelect, 0));
+  syncFromSelect();
 })();
 
 // --- Contact form submit ---
