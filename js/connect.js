@@ -222,6 +222,23 @@
       requestAnimationFrame(() => render(false));
     };
 
+    // Dragging the iPhone selection handles (and some desktop selection gestures)
+    // changes the selection without firing any event on the field, and Safari
+    // doesn't send document-level selectionchange for form fields either. So while
+    // the field is focused, check the selection once per frame; render() does
+    // nothing unless the selection or text actually changed.
+    let watching = false;
+    const watch = () => {
+      if (document.activeElement !== hiddenInput) { watching = false; return; }
+      render(false);
+      requestAnimationFrame(watch);
+    };
+    const startWatching = () => {
+      if (watching) return;
+      watching = true;
+      requestAnimationFrame(watch);
+    };
+
     ['input', 'keydown', 'keyup', 'select', 'pointerdown', 'pointermove', 'pointerup', 'click', 'dblclick', 'touchend']
       .forEach(type => hiddenInput.addEventListener(type, queue));
     document.addEventListener('selectionchange', () => {
@@ -231,8 +248,9 @@
     hiddenInput.addEventListener('scroll', () => {
       displayBox.scrollTop = hiddenInput.scrollTop;
     });
-    hiddenInput.addEventListener('focus', () => render(true));
+    hiddenInput.addEventListener('focus', () => { render(true); startWatching(); });
     hiddenInput.addEventListener('blur', () => render(true));
+    if (document.activeElement === hiddenInput) startWatching();
 
     // form.reset() and the script clearing the field both go through here
     wrapper.closest('form')?.addEventListener('reset', () => setTimeout(() => render(true), 0));
