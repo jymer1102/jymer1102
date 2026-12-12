@@ -113,6 +113,30 @@
     });
   });
 
+  // The values are links, so by default a drag on them drags the link instead of
+  // highlighting its text, and letting go after a drag-highlight would also
+  // "click" the link (opening a pop-up or leaving the page). Turn the link drag
+  // off and swallow that click; a plain click (no drag) still opens as normal.
+  const valueLinks = document.querySelectorAll('.connect-value');
+  valueLinks.forEach((link) => link.setAttribute('draggable', 'false'));
+
+  let downAt = null;
+  document.addEventListener('mousedown', (e) => {
+    downAt = { x: e.clientX, y: e.clientY };
+  }, true);
+
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest && e.target.closest('.connect-value');
+    if (!link || !downAt) return;
+    if (Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) <= 4) return;
+    const sel = window.getSelection && window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.toString().trim()) return;
+    if (link.contains(sel.anchorNode) || link.contains(sel.focusNode)) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+
   // Open target modal from phone or any email link
   document.querySelectorAll('[data-modal-target]').forEach((trigger) => {
     trigger.addEventListener('click', (e) => {
