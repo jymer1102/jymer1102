@@ -1186,6 +1186,23 @@ position: absolute;
 inset: 0;
 opacity: 0;
 z-index: 2;
+/* The real field is invisible, but on iPhone the selection handles (teardrops)
+   and caret are tinted from this field's caret-color, so set it right here
+   instead of relying on inheritance. */
+caret-color: #4faafe;
+-webkit-tap-highlight-color: transparent;
+}
+
+/* Native selection colour inside the real field (what the OS draws on iPhone
+   and in browsers that still paint it) matches the mirrored highlight. */
+.glow-input-hidden::selection {
+background: #4faafe;
+color: #0a0a0c;
+}
+
+.glow-input-hidden::-moz-selection {
+background: #4faafe;
+color: #0a0a0c;
 }
 
 .glow-input-display {
