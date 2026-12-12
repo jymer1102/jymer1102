@@ -1294,6 +1294,52 @@ color: #0a0a0c;
 text-shadow: none;
 }
 
+/* Touch screens (phones, tablets): show the REAL field instead of the mirrored one.
+   On iPhone the invisible-field trick can't be trusted to report what is selected, so
+   the highlight never appeared. Here the real input/textarea is visible, styled to match
+   the other boxes, and the phone draws its own highlight and handles (tinted by the
+   caret-color / ::selection rules at the top of this file). The glowing caret and the
+   mirrored copy stay for mouse-and-keyboard devices. */
+@media (hover: none) and (pointer: coarse) {
+.glow-input-wrapper .glow-input-hidden {
+position: static;
+inset: auto;
+z-index: auto;
+opacity: 1;
+display: block;
+width: 100%;
+box-sizing: border-box;
+padding: 14px 18px;
+border: 1px solid var(--border);
+border-radius: var(--radius-md);
+background-color: var(--bg-raised);
+color: var(--text-1);
+font-family: var(--font-body);
+font-size: 16px; /* 16px stops iPhone from zooming the page when a box is tapped */
+line-height: 1.6;
+-webkit-appearance: none;
+appearance: none;
+outline: none;
+transition: border-color 0.25s var(--ease), box-shadow 0.25s var(--ease);
+-webkit-user-select: text;
+user-select: text;
+}
+
+.glow-input-wrapper .glow-input-hidden:focus {
+border-color: var(--border-hover);
+box-shadow: 0 0 16px var(--accent-glow);
+}
+
+.glow-input-wrapper .glow-input-hidden::placeholder {
+color: var(--text-3);
+opacity: 1;
+}
+
+.glow-input-wrapper .glow-input-display {
+display: none;
+}
+}
+
 /* Subject dropdown (custom replacement for the browser's select menu) */
 .fancy-select {
 position: relative;
