@@ -952,8 +952,9 @@ gap: 32px;
 
 .connect-list li {
 display: flex;
+flex-wrap: wrap;
 align-items: center;
-gap: 16px;
+gap: 0 16px;
 padding-bottom: 22px;
 border-bottom: 1px solid var(--border);
 }
@@ -1603,12 +1604,14 @@ padding-top: 130px;
 
 .connect-list li {
 flex-direction: column;
+flex-wrap: nowrap;
 align-items: flex-start;
-gap: 6px;
+gap: 0;
 }
 
 .connect-label {
 width: auto;
+margin-bottom: 6px;
 }
 
 .playground-preview {
@@ -1763,179 +1766,84 @@ cursor: url("/images/cursor/move.cur") 16 16, move;
 .resize-nwse { cursor: url("/images/cursor/diagonal-resize-1.cur") 16 16, nwse-resize; }
 .resize-nesw { cursor: url("/images/cursor/diagonal-resize-2.cur") 16 16, nesw-resize; }
 
-/* Phone & Email Action Modals
-  Opening is a two-step reveal. The number/email text stays put (same font,
-  only the colour changes) while:
-    1. the box starts as the link's own box, widens, and drops down from under
-       the link, revealing the buttons as it passes them;
-    2. once the content is out, the box lifts up around the link and rounds
-       into the full card.
-  Closing plays the same steps backwards (card shrinks back, then the panel
-  retracts up into the link).
-  connect.js positions the modal over the link and sets --ax/--ay (offset),
-  --from-* (the link's box), --mdx/--mdy (text offset) and --meta-from (the
-  link's colour). Opening uses the .is-visible timings, closing the base ones.
-  If you change the closing length, change CLOSE_MS in js/connect.js too. */
-.phone-modal {
-position: fixed;
-inset: 0;
-display: flex;
-justify-content: center;
-align-items: center;
-z-index: 2000;
+/* Phone & Email Reveal
+  Clicking the email / phone value drops the row open inside the Contact card:
+  the line under it slides down, the card grows with it, and the options
+  (title, Call / Text or Gmail / Mail App / Copy, Cancel) are revealed as the
+  space opens up. Height is animated with a 0fr -> 1fr grid track so no
+  heights are measured in JS; connect.js only toggles .is-open on the row.
+  The card background is drawn by the card's ::after, so it follows the
+  growing height on its own. */
+.connect-value[aria-expanded="true"] {
+color: var(--accent-bright);
+text-shadow: 0 0 10px var(--accent-glow);
+}
+
+.connect-reveal {
+display: grid;
+grid-template-rows: 0fr;
+flex: none;
+width: 100%;
 visibility: hidden;
-pointer-events: none;
-transition: visibility 0s linear 0.56s;
+transition:
+  grid-template-rows 0.34s cubic-bezier(0.4, 0, 0.2, 1),
+  visibility 0s linear 0.34s;
 }
 
-.phone-modal::before {
-content: '';
-position: absolute;
-inset: 0;
-background: rgba(10, 10, 12, 0.75);
-backdrop-filter: blur(8px);
--webkit-backdrop-filter: blur(8px);
-opacity: 0;
-transition: opacity 0.4s var(--ease);
-}
-
-.phone-modal.is-visible {
+.connect-item.is-open .connect-reveal {
+grid-template-rows: 1fr;
 visibility: visible;
-pointer-events: auto;
-transition: visibility 0s linear 0s;
+transition:
+  grid-template-rows 0.56s cubic-bezier(0.32, 0.72, 0, 1),
+  visibility 0s linear 0s;
 }
 
-.phone-modal.is-visible::before {
-opacity: 1;
-transition: opacity 0.32s var(--ease);
+/* The clip. Side room (negative margin + padding) keeps the button hover glow from being cut off. */
+.connect-reveal-inner {
+min-height: 0;
+overflow: hidden;
+margin: 0 -24px;
+padding: 0 24px;
 }
 
-/* While JS measures and positions, skip every transition */
-.phone-modal.is-positioning *,
-.phone-modal.is-positioning *::before {
-transition: none !important;
-}
-
-.phone-modal-content {
---ax: 0px;
---ay: 0px;
-position: relative;
-isolation: isolate;
-padding: 32px;
-width: 90%;
-max-width: 400px;
+.connect-reveal-body {
+padding-top: 22px;
 text-align: center;
-transform: translate(var(--ax), var(--ay));
 }
 
-/* The box itself: starts as the clicked link's box, drops down from under it
-   to reveal the content, then lifts up around the link into the full card */
-.phone-modal-content::before {
-content: '';
-position: absolute;
-z-index: -1;
-top: var(--from-top, 0px);
-right: var(--from-right, 0px);
-bottom: var(--from-bottom, 0px);
-left: var(--from-left, 0px);
-border-radius: 10px;
-background: linear-gradient(160deg, var(--bg-card-from), var(--bg-card-to));
-border: 1px solid var(--border-hover);
-box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+/* Each piece slides out from under the row as the space opens */
+.connect-reveal-body > * {
 opacity: 0;
-/* closing: card shrinks first, then the panel retracts up into the link */
-transition:
-  top 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-  border-radius 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-  bottom 0.34s cubic-bezier(0.4, 0, 0.2, 1) 0.08s,
-  left 0.3s cubic-bezier(0.4, 0, 0.2, 1) 0.2s,
-  right 0.3s cubic-bezier(0.4, 0, 0.2, 1) 0.2s,
-  box-shadow 0.25s ease,
-  opacity 0.14s ease 0.36s;
-}
-
-.phone-modal.is-visible .phone-modal-content::before {
-top: 0;
-right: 0;
-bottom: 0;
-left: 0;
-border-radius: var(--radius-lg);
-box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
-opacity: 1;
-/* opening: widen + drop down under the link (0 - 0.66s), then grow up into the card (0.58s - 1.04s) */
-transition:
-  left 0.34s cubic-bezier(0.32, 0.72, 0, 1) 0.04s,
-  right 0.34s cubic-bezier(0.32, 0.72, 0, 1) 0.04s,
-  bottom 0.5s cubic-bezier(0.32, 0.72, 0, 1) 0.16s,
-  top 0.46s cubic-bezier(0.32, 0.72, 0, 1) 0.58s,
-  border-radius 0.46s cubic-bezier(0.32, 0.72, 0, 1) 0.58s,
-  box-shadow 0.5s ease 0.5s,
-  opacity 0.12s ease;
-}
-
-/* The email / phone line: same font as the link in the card, travels (if it
-   has to) and fades its colour from the link's colour to the modal's */
-.modal-email-meta {
-display: block;
-width: fit-content;
-max-width: 100%;
-margin: 0 auto 10px;
-font-family: var(--font-body);
-font-size: 1rem;
-font-weight: 500;
-color: var(--meta-from, var(--text-3));
-word-break: break-all;
-transform: translate(var(--mdx, 0px), var(--mdy, 0px));
-transition:
-  transform 0.42s cubic-bezier(0.4, 0, 0.2, 1),
-  color 0.3s ease;
-}
-
-/* stays on the link while the panel drops; only moves (if the screen edge
-   pushed the card over) during the grow-into-the-card step */
-.phone-modal.is-visible .modal-email-meta {
-color: var(--text-3);
-transform: none;
-transition:
-  transform 0.46s cubic-bezier(0.32, 0.72, 0, 1) 0.58s,
-  color 0.5s ease 0.3s;
-}
-
-/* Everything under the email line unfolds from beneath it */
-.phone-modal-content > :not(.modal-email-meta) {
-opacity: 0;
-transform: translateY(-18px) scale(0.96);
-transform-origin: top center;
+transform: translateY(-14px);
 transition:
   opacity 0.16s ease,
   transform 0.2s ease;
 }
 
-.phone-modal.is-visible .phone-modal-content > :not(.modal-email-meta) {
+.connect-item.is-open .connect-reveal-body > * {
 opacity: 1;
 transform: none;
 transition:
-  opacity 0.4s ease var(--d, 0.3s),
-  transform 0.62s cubic-bezier(0.32, 0.72, 0, 1) var(--d, 0.3s);
+  opacity 0.4s ease var(--d, 0.1s),
+  transform 0.56s cubic-bezier(0.32, 0.72, 0, 1) var(--d, 0.1s);
 }
 
-/* each piece appears as the dropping panel passes it */
-.phone-modal-content > :nth-child(2) { --d: 0.30s; }
-.phone-modal-content > :nth-child(3) { --d: 0.36s; }
-.phone-modal-content > :nth-child(4) { --d: 0.42s; }
-.phone-modal-content > :nth-child(5) { --d: 0.48s; }
+.connect-reveal-body > :nth-child(1) { --d: 0.10s; }
+.connect-reveal-body > :nth-child(2) { --d: 0.16s; }
+.connect-reveal-body > :nth-child(3) { --d: 0.22s; }
+.connect-reveal-body > :nth-child(4) { --d: 0.28s; }
 
-.phone-modal-content h3 {
+.connect-reveal-body h3 {
 font-family: var(--font-display);
-font-size: 1.3rem;
+font-size: 1.2rem;
 color: var(--text-1);
 margin-bottom: 6px;
 }
 
-.phone-modal-content p {
+.connect-reveal-body p {
 color: var(--text-2);
 font-size: 0.9rem;
-margin-bottom: 24px;
+margin-bottom: 20px;
 }
 
 .phone-modal-actions {
