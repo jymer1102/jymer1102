@@ -13,7 +13,7 @@
   // from underneath. All the numbers below are only measured here; the
   // animation itself is plain CSS transitions (see "Phone & Email Action
   // Modals" in style.css).
-  const CLOSE_MS = 430;      // matches the closing transition length in CSS
+  const CLOSE_MS = 520;      // matches the closing transition length in CSS
   const EDGE = 16;           // keep the modal this far from the screen edge
   const PAD_X = 10;          // how far the starting box extends around the link
   const PAD_Y = 6;
