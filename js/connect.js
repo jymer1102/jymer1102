@@ -1,4 +1,4 @@
-/* connect.js : Connect page only (phone/email reveals, glowing inputs, contact form) */
+/* connect.js : Connect page only (human-check unlock, phone/email reveals, glowing inputs, contact form) */
 
 // --- Phone and email reveals ---
 // Clicking the email / phone value drops that row open inside the Contact card
@@ -41,6 +41,84 @@
     }, 380);
   };
 
+  // --- Human check (see shield.js) ---
+  // The page ships with no email addresses or phone number in it. They stay masked
+  // until the visitor passes the check, then the Worker hands them over.
+  const fmtPhone = (p) => {
+    const m = /^\+1(\d{3})(\d{3})(\d{4})$/.exec(p);
+    return m ? `+1 (${m[1]}) ${m[2]}-${m[3]}` : p;
+  };
+
+  const fill = (contacts) => {
+    items.forEach((item) => {
+      const key = item.dataset.contact;
+      const value = contacts && contacts[key];
+      if (!value) return;
+      const isPhone = key === 'phone';
+      const shown = isPhone ? fmtPhone(value) : value;
+      const { trigger, reveal } = parts(item);
+      item.dataset.value = value;
+      trigger.textContent = shown;
+      trigger.href = (isPhone ? 'tel:' : 'mailto:') + value;
+      trigger.removeAttribute('aria-disabled');
+      reveal.setAttribute('aria-label', 'Contact options for ' + shown);
+      const hrefs = {
+        gmail: 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(value),
+        mailto: 'mailto:' + value,
+        tel: 'tel:' + value,
+        sms: 'sms:' + value
+      };
+      item.querySelectorAll('[data-contact-link]').forEach((a) => {
+        a.href = hrefs[a.dataset.contactLink];
+      });
+      item.classList.remove('is-locked');
+      item.classList.add('is-unmasked');
+    });
+  };
+
+  let revealing = false;
+  const unlock = async () => {
+    if (revealing || !window.Shield || !Shield.token) return;
+    revealing = true;
+    try {
+      const res = await fetch(Shield.api + '/reveal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: Shield.token }),
+        cache: 'no-store',
+        credentials: 'omit'
+      });
+      if (res.status === 401) { Shield.lock('expired'); return; }
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      fill((await res.json()).contacts);
+    } catch (err) {
+      console.error('Could not unlock the contact details:', err);
+    } finally {
+      revealing = false;
+    }
+  };
+
+  const formBox = document.getElementById('form-container');
+  const formEl = document.getElementById('contact-form');
+  const tokenField = document.getElementById('shield-token');
+
+  const setFormLocked = (locked) => {
+    if (!formBox || !formEl) return;
+    formBox.classList.toggle('is-locked', locked);
+    formEl.inert = locked;
+    if (tokenField) tokenField.value = locked ? '' : Shield.token || '';
+  };
+
+  if (window.Shield) {
+    Shield.on((ok) => {
+      setFormLocked(!ok);
+      if (ok) unlock();
+    });
+  }
+
+  const lockBtn = document.getElementById('form-lock-btn');
+  if (lockBtn) lockBtn.addEventListener('click', () => window.Shield && Shield.focus());
+
   // The values are links, so by default a drag on them drags the link instead of
   // highlighting its text, and letting go after a drag-highlight would also
   // "click" the link (opening the row or leaving the page). Turn the link drag
@@ -72,6 +150,10 @@
     // Click the value to open the row, click it again to close it
     trigger.addEventListener('click', (e) => {
       e.preventDefault();
+      if (item.classList.contains('is-locked')) {
+        if (window.Shield) Shield.focus();
+        return;
+      }
       if (item.classList.contains('is-open')) setOpen(item, false);
       else open(item);
     });
@@ -103,7 +185,7 @@
     });
   });
 
-  // Copy email buttons (reads data-copy-email on each button)
+  // Copy email buttons (copy the address that was revealed for their row)
   document.querySelectorAll('[data-copy-email]').forEach((copyBtn) => {
     const defaultHTML = copyBtn.innerHTML;
     let resetTimer;
@@ -111,7 +193,7 @@
     copyBtn.addEventListener('click', async () => {
       clearTimeout(resetTimer);
       try {
-        await navigator.clipboard.writeText(copyBtn.dataset.copyEmail);
+        await navigator.clipboard.writeText(copyBtn.closest('.connect-item').dataset.value || '');
         copyBtn.innerHTML = '<re-icon icon="check-circle" weight="outline" decorative></re-icon> Copied!';
       } catch (err) {
         console.error('Copy failed:', err);
@@ -392,6 +474,8 @@
   };
 
   // --- Spam protection (no third-party service) ---
+  // 0) The human check (shield.js): the Worker refuses any message that doesn't carry
+  //    a valid shield_token, so bots can't skip this page and POST straight to it.
   // 1) Honeypot field (_gotcha) that only bots fill in.
   // 2) The browser must have seen real typing/autofill (scripts that set field
   //    values directly don't fire trusted input events).
@@ -420,6 +504,13 @@
       fakeSuccess();
       return;
     }
+    if (!window.Shield || !Shield.token) {
+      showStatus('error', 'Please finish the human check above first.');
+      if (window.Shield) Shield.focus();
+      return;
+    }
+    const tokenField = document.getElementById('shield-token');
+    if (tokenField) tokenField.value = Shield.token;
     if (Date.now() - loadedAt < MIN_SECONDS_ON_PAGE * 1000) {
       showStatus('error', 'That was quick! Give it a second and try sending again.');
       return;
@@ -441,6 +532,10 @@
         // only clears the real <input>/<textarea> elements.
         form.querySelectorAll('.display-text').forEach(span => span.textContent = '');
         showStatus('success', "Thanks — your message is on its way. I'll get back to you soon.");
+      } else if (response.status === 401) {
+        // The human check ran out (or was already used for a message): ask for it again
+        Shield.lock('expired');
+        showStatus('error', 'Your human check ran out. Hold the button above to verify again, then press Send.');
       } else {
         const errorText = await response.text().catch(() => '');
         console.error('Worker rejected the submission:', response.status, errorText);
