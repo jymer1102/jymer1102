@@ -13,6 +13,7 @@
     9.  Project Tags & Links
     9b. Project Icons & Logo Images
     10. Connect Page & Contact Form
+    10b. Human check (Connect page)
     11. Footer
     12. Responsive
     13. Scroll Indicator, Cursors & Modals
@@ -1517,6 +1518,275 @@ transition-duration: 0.01s;
 }
 }
 /* --------------------------------------------------------------------------
+  10b. Human check (Connect page)
+  Our own bot check (js/shield.js + _worker/shield.js). Until it passes, the
+  email/phone rows stay masked and the message form is locked behind a blurred
+  overlay. After it passes, the card folds up to a single "Verified" line.
+  -------------------------------------------------------------------------- */
+.shield-section {
+width: 100%;
+margin-bottom: clamp(40px, 4vw + 20px, 72px);
+}
+
+.shield-card {
+max-width: 620px;
+width: 100%;
+margin: 0 auto;
+border-radius: var(--radius-lg);
+padding: clamp(22px, 1.6vw + 14px, 34px) var(--panel-pad-x);
+background: linear-gradient(160deg, var(--bg-card-from), var(--bg-card-to));
+}
+
+.shield-card.is-nudged {
+animation: shield-nudge 0.9s var(--ease);
+}
+
+@keyframes shield-nudge {
+0%, 100% { box-shadow: 0 0 0 var(--accent-glow); border-color: var(--border); }
+35% { box-shadow: 0 0 34px var(--accent-glow); border-color: var(--border-hover); }
+}
+
+.shield-head {
+display: flex;
+align-items: center;
+gap: 18px;
+}
+
+.shield-icon {
+flex: none;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+width: 48px;
+height: 48px;
+border-radius: 50%;
+border: 1px solid var(--accent-faint);
+background: var(--accent-dim);
+color: var(--accent-bright);
+transition: color 0.35s var(--ease), border-color 0.35s var(--ease), background-color 0.35s var(--ease), box-shadow 0.35s var(--ease);
+}
+
+.shield-icon re-icon {
+font-size: 22px;
+}
+
+.shield-title {
+font-family: var(--font-display);
+font-size: 1.2rem;
+color: var(--text-1);
+margin-bottom: 4px;
+}
+
+.shield-sub {
+color: var(--text-2);
+font-size: 0.9rem;
+line-height: 1.5;
+}
+
+/* The button + hint fold away once verified (same 0fr -> 1fr trick as the contact rows) */
+.shield-body {
+display: grid;
+grid-template-rows: 1fr;
+transition: grid-template-rows 0.5s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.35s ease;
+}
+
+.shield-body-inner {
+min-height: 0;
+overflow: hidden;
+margin: 0 -24px;
+padding: 22px 24px 0;
+}
+
+.shield-card[data-state="done"] .shield-body {
+grid-template-rows: 0fr;
+opacity: 0;
+}
+
+.shield-card[data-state="done"] .shield-body-inner {
+padding-top: 0;
+}
+
+.shield-card[data-state="done"] .shield-icon {
+color: var(--green);
+border-color: rgba(46, 204, 113, 0.35);
+background: rgba(46, 204, 113, 0.1);
+box-shadow: 0 0 18px rgba(46, 204, 113, 0.25);
+}
+
+.shield-btn {
+position: relative;
+overflow: hidden;
+display: inline-flex;
+justify-content: center;
+align-items: center;
+gap: 8px;
+width: 100%;
+padding: 14px 24px;
+background: linear-gradient(160deg, var(--bg-card-from), var(--bg-card-to));
+color: var(--text-1);
+font-family: var(--font-body);
+font-size: 0.95rem;
+font-weight: 600;
+border: 1px solid var(--border);
+border-radius: var(--radius-md);
+touch-action: manipulation;
+-webkit-user-select: none;
+user-select: none;
+-webkit-touch-callout: none;
+-webkit-tap-highlight-color: transparent;
+transition: transform 0.35s var(--ease), border-color 0.35s var(--ease), box-shadow 0.35s var(--ease), color 0.35s var(--ease);
+}
+
+/* The fill that grows while you hold */
+.shield-btn::before {
+content: '';
+position: absolute;
+inset: 0;
+background: var(--accent-soft);
+transform: scaleX(0);
+transform-origin: left center;
+transition: transform 0.25s var(--ease);
+}
+
+.shield-btn > span {
+position: relative;
+}
+
+.shield-btn:hover {
+border-color: var(--border-hover);
+color: var(--accent-bright);
+box-shadow: 0 16px 40px var(--accent-soft);
+transform: translateY(-4px);
+}
+
+.shield-btn:active,
+.shield-card[data-state="holding"] .shield-btn {
+transform: translateY(-1px);
+}
+
+.shield-card[data-state="holding"] .shield-btn {
+border-color: var(--border-hover);
+color: var(--accent-bright);
+}
+
+.shield-card[data-state="holding"] .shield-btn::before {
+transform: scaleX(1);
+transition: transform var(--hold, 1.2s) linear;
+}
+
+.shield-card[data-state="checking"] .shield-btn {
+border-color: var(--border-hover);
+transform: none;
+box-shadow: none;
+cursor: url("/images/cursor/busy.cur") 16 16, wait;
+}
+
+.shield-card[data-state="checking"] .shield-btn::before {
+transform: scaleX(1);
+transition: none;
+animation: shield-pulse 1s ease-in-out infinite alternate;
+}
+
+@keyframes shield-pulse {
+from { opacity: 0.45; }
+to { opacity: 1; }
+}
+
+.shield-hint {
+margin-top: 12px;
+color: var(--text-3);
+font-family: var(--font-mono);
+font-size: 0.78rem;
+text-align: center;
+}
+
+.shield-status {
+margin-top: 0;
+}
+
+.shield-status.is-visible {
+margin-top: 16px;
+}
+
+/* Masked contact values (replaced with the real ones after the check) */
+.connect-item.is-locked .connect-value {
+color: var(--text-3);
+letter-spacing: 0.08em;
+text-shadow: none;
+}
+
+.connect-item.is-locked .connect-value,
+.connect-item.is-locked .connect-value:hover {
+cursor: url("/images/cursor/pointer.cur") 13 2, url("/images/cursor/arrow.cur") 4 4, pointer;
+}
+
+.connect-item.is-locked .connect-value:hover {
+color: var(--accent-bright);
+}
+
+.connect-item.is-unmasked .connect-value {
+animation: shield-unmask 0.6s var(--ease);
+}
+
+@keyframes shield-unmask {
+from { opacity: 0; filter: blur(8px); }
+to { opacity: 1; filter: blur(0); }
+}
+
+/* Message form while locked */
+.form-container > form {
+transition: filter 0.4s var(--ease), opacity 0.4s var(--ease);
+}
+
+.form-container.is-locked > form {
+filter: blur(3px);
+opacity: 0.4;
+}
+
+.form-lock {
+position: absolute !important;
+inset: 0;
+z-index: 5 !important;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: 12px;
+padding: 24px;
+text-align: center;
+border-radius: var(--radius-lg);
+background: color-mix(in srgb, var(--bg) 45%, transparent);
+color: var(--accent-bright);
+opacity: 0;
+visibility: hidden;
+transition: opacity 0.4s var(--ease), visibility 0s linear 0.4s;
+}
+
+.form-lock re-icon {
+font-size: 28px;
+}
+
+.form-lock p {
+color: var(--text-1);
+font-weight: 500;
+}
+
+.form-lock .modal-btn {
+flex: none;
+}
+
+.form-container.is-locked .form-lock {
+opacity: 1;
+visibility: visible;
+transition: opacity 0.4s var(--ease), visibility 0s linear 0s;
+}
+
+@media (max-width: 520px) {
+.shield-head { gap: 14px; }
+.shield-icon { width: 42px; height: 42px; }
+}
+
+/* --------------------------------------------------------------------------
   11. Footer
   -------------------------------------------------------------------------- */
 footer {
@@ -1723,7 +1993,7 @@ cursor: url("/images/cursor/arrow.cur") 4 4, default;
 a, button, .nav-cta, .btn-primary, select, input[type="submit"], .submit-btn,
 .logo, .theme-toggle, .playground-btn, .playground-find-btn, .playground-find-open, .modal-close-btn, .modal-btn,
 select.form-control, .fancy-select-trigger, .project-card:not(.in-progress),
-.link-btn, .cookie-btn, [role="button"], summary, label[for], .exit-fullscreen-overlay {
+.link-btn, .cookie-btn, .shield-btn, [role="button"], summary, label[for], .exit-fullscreen-overlay {
 cursor: url("/images/cursor/pointer.cur") 13 2, url("/images/cursor/arrow.cur") 4 4, pointer;
 }
 
