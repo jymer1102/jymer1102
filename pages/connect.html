@@ -10,28 +10,50 @@ heading: "Connect"
 subtitle: "Reach out via socials or send a direct message."
 scroll_indicator: true
 page_js: connect
+external_js:
+  - /js/shield.js
 ---
 <main class="container reveal-on-scroll" id="connect-container">
+
+<section class="shield-section" data-aos="fade-up">
+<div class="shield-card js-interactive-container" id="shield" data-shield data-api="https://contact-form-handler.jymer1102.com/shield" data-state="idle">
+<div class="shield-head">
+<span class="shield-icon" aria-hidden="true"><re-icon icon="shield" weight="outline" decorative></re-icon></span>
+<div class="shield-text">
+<h2 class="shield-title">Quick human check</h2>
+<p class="shield-sub">Press and hold the button to unlock my contact details and the message form.</p>
+</div>
+</div>
+<div class="shield-body">
+<div class="shield-body-inner">
+<button type="button" class="shield-btn" aria-describedby="shield-hint"><span class="shield-btn-label">Hold to verify</span></button>
+<p class="shield-hint" id="shield-hint">Space or Enter works too. It keeps bots (and their spam) out.</p>
+<div class="form-status status-error shield-status" role="status" aria-live="polite"></div>
+<noscript><p class="shield-hint">This check needs JavaScript, which is also what keeps the bots out. My Linktree below works without it.</p></noscript>
+</div>
+</div>
+</div>
+</section>
 
 <section class="connect-section" data-aos="fade-up">
 <div class="connect-panel js-interactive-container">
 <ul class="connect-list">
-<li class="connect-item">
+<li class="connect-item is-locked" data-contact="email">
 <span class="connect-label"><re-icon icon="at-sign" weight="outline" decorative></re-icon> Email</span>
-<a href="mailto:j@jymer1102.com" id="email-link" class="connect-value" data-reveal="email-reveal" aria-expanded="false" aria-controls="email-reveal">j@jymer1102.com</a>
-<div class="connect-reveal" id="email-reveal" role="group" aria-label="Contact options for j@jymer1102.com" inert>
+<a href="#shield" id="email-link" class="connect-value" data-reveal="email-reveal" aria-expanded="false" aria-controls="email-reveal" aria-disabled="true">••••••••@••••••••.com</a>
+<div class="connect-reveal" id="email-reveal" role="group" aria-label="Contact options" inert>
 <div class="connect-reveal-inner">
 <div class="connect-reveal-body">
 <h3>Contact via Email</h3>
 <p>Choose an option below:</p>
 <div class="phone-modal-actions stack">
-<a href="https://mail.google.com/mail/?view=cm&fs=1&to=j@jymer1102.com" target="_blank" rel="noopener noreferrer" class="modal-btn call-btn">
+<a data-contact-link="gmail" target="_blank" rel="noopener noreferrer" class="modal-btn call-btn">
 <i class="fa-brands fa-google"></i> Open in Gmail
 </a>
-<a href="mailto:j@jymer1102.com" class="modal-btn text-btn">
+<a data-contact-link="mailto" class="modal-btn text-btn">
 <re-icon icon="envelope" weight="outline" decorative></re-icon> Open Mail App
 </a>
-<button id="copy-email-btn" type="button" class="modal-btn text-btn" data-copy-email="j@jymer1102.com">
+<button id="copy-email-btn" type="button" class="modal-btn text-btn" data-copy-email>
 <re-icon icon="copy" weight="outline" decorative></re-icon> Copy Email
 </button>
 </div>
@@ -40,22 +62,22 @@ page_js: connect
 </div>
 </div>
 </li>
-<li class="connect-item">
+<li class="connect-item is-locked" data-contact="studio">
 <span class="connect-label"><re-icon icon="at-sign" weight="outline" decorative></re-icon> Studio</span>
-<a href="mailto:studio@jymer1102.com" id="studio-email-link" class="connect-value" data-reveal="studio-email-reveal" aria-expanded="false" aria-controls="studio-email-reveal">studio@jymer1102.com</a>
-<div class="connect-reveal" id="studio-email-reveal" role="group" aria-label="Contact options for studio@jymer1102.com" inert>
+<a href="#shield" id="studio-email-link" class="connect-value" data-reveal="studio-reveal" aria-expanded="false" aria-controls="studio-reveal" aria-disabled="true">••••••••@••••••••.com</a>
+<div class="connect-reveal" id="studio-reveal" role="group" aria-label="Contact options" inert>
 <div class="connect-reveal-inner">
 <div class="connect-reveal-body">
 <h3>Contact via Email</h3>
 <p>Choose an option below:</p>
 <div class="phone-modal-actions stack">
-<a href="https://mail.google.com/mail/?view=cm&fs=1&to=studio@jymer1102.com" target="_blank" rel="noopener noreferrer" class="modal-btn call-btn">
+<a data-contact-link="gmail" target="_blank" rel="noopener noreferrer" class="modal-btn call-btn">
 <i class="fa-brands fa-google"></i> Open in Gmail
 </a>
-<a href="mailto:studio@jymer1102.com" class="modal-btn text-btn">
+<a data-contact-link="mailto" class="modal-btn text-btn">
 <re-icon icon="envelope" weight="outline" decorative></re-icon> Open Mail App
 </a>
-<button id="copy-studio-email-btn" type="button" class="modal-btn text-btn" data-copy-email="studio@jymer1102.com">
+<button id="copy-studio-email-btn" type="button" class="modal-btn text-btn" data-copy-email>
 <re-icon icon="copy" weight="outline" decorative></re-icon> Copy Email
 </button>
 </div>
@@ -64,22 +86,22 @@ page_js: connect
 </div>
 </div>
 </li>
-<li class="connect-item">
+<li class="connect-item is-locked" data-contact="dev">
 <span class="connect-label"><re-icon icon="at-sign" weight="outline" decorative></re-icon> Development</span>
-<a href="mailto:dev@jymer1102.com" id="dev-email-link" class="connect-value" data-reveal="dev-email-reveal" aria-expanded="false" aria-controls="dev-email-reveal">dev@jymer1102.com</a>
-<div class="connect-reveal" id="dev-email-reveal" role="group" aria-label="Contact options for dev@jymer1102.com" inert>
+<a href="#shield" id="dev-email-link" class="connect-value" data-reveal="dev-reveal" aria-expanded="false" aria-controls="dev-reveal" aria-disabled="true">••••••••@••••••••.com</a>
+<div class="connect-reveal" id="dev-reveal" role="group" aria-label="Contact options" inert>
 <div class="connect-reveal-inner">
 <div class="connect-reveal-body">
 <h3>Contact via Email</h3>
 <p>Choose an option below:</p>
 <div class="phone-modal-actions stack">
-<a href="https://mail.google.com/mail/?view=cm&fs=1&to=dev@jymer1102.com" target="_blank" rel="noopener noreferrer" class="modal-btn call-btn">
+<a data-contact-link="gmail" target="_blank" rel="noopener noreferrer" class="modal-btn call-btn">
 <i class="fa-brands fa-google"></i> Open in Gmail
 </a>
-<a href="mailto:dev@jymer1102.com" class="modal-btn text-btn">
+<a data-contact-link="mailto" class="modal-btn text-btn">
 <re-icon icon="envelope" weight="outline" decorative></re-icon> Open Mail App
 </a>
-<button id="copy-dev-email-btn" type="button" class="modal-btn text-btn" data-copy-email="dev@jymer1102.com">
+<button id="copy-dev-email-btn" type="button" class="modal-btn text-btn" data-copy-email>
 <re-icon icon="copy" weight="outline" decorative></re-icon> Copy Email
 </button>
 </div>
@@ -88,19 +110,19 @@ page_js: connect
 </div>
 </div>
 </li>
-<li class="connect-item">
+<li class="connect-item is-locked" data-contact="phone">
 <span class="connect-label"><re-icon icon="phone" weight="outline" decorative></re-icon> Phone</span>
-<a href="tel:+14176771355" id="phone-link" class="connect-value" data-reveal="phone-reveal" aria-expanded="false" aria-controls="phone-reveal">+1 (417) 677-1355</a>
-<div class="connect-reveal" id="phone-reveal" role="group" aria-label="Contact options for +1 (417) 677-1355" inert>
+<a href="#shield" id="phone-link" class="connect-value" data-reveal="phone-reveal" aria-expanded="false" aria-controls="phone-reveal" aria-disabled="true">+1 (•••) •••-••••</a>
+<div class="connect-reveal" id="phone-reveal" role="group" aria-label="Contact options" inert>
 <div class="connect-reveal-inner">
 <div class="connect-reveal-body">
 <h3>Contact via Phone</h3>
 <p>Choose an option below:</p>
 <div class="phone-modal-actions">
-<a href="tel:+14176771355" class="modal-btn call-btn">
+<a data-contact-link="tel" class="modal-btn call-btn">
 <re-icon icon="phone" weight="outline" decorative></re-icon> Call
 </a>
-<a href="sms:+14176771355" class="modal-btn text-btn">
+<a data-contact-link="sms" class="modal-btn text-btn">
 <re-icon icon="chat-dots" weight="outline" decorative></re-icon> Text
 </a>
 </div>
@@ -118,9 +140,8 @@ page_js: connect
 </section>
 
 <section class="contact-section" data-aos="fade-up" data-aos-delay="100">
-<div class="form-container js-interactive-container">
-<!-- Replace the action URL below with your actual Cloudflare Worker URL -->
-<form action="https://contact-form-handler.jymer1102.com" method="POST" id="contact-form">
+<div class="form-container js-interactive-container is-locked" id="form-container">
+<form action="https://contact-form-handler.jymer1102.com" method="POST" id="contact-form" inert>
 
 <div class="form-group">
 <label for="name">Name</label>
@@ -166,6 +187,9 @@ page_js: connect
 </div>
 </div>
 
+<!-- Filled in by shield.js once the human check passes; the Worker refuses messages without a valid one. -->
+<input type="hidden" name="shield_token" id="shield-token" value="">
+
 <!-- Honeypot: invisible to people, bots fill it in and the script silently ignores the submission. -->
 <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;">
 
@@ -173,6 +197,11 @@ page_js: connect
 
 <div id="form-status" class="form-status" role="status" aria-live="polite"></div>
 </form>
+<div class="form-lock" id="form-lock">
+<re-icon icon="lock" weight="outline" decorative></re-icon>
+<p>Verify above to unlock the message form.</p>
+<button type="button" class="modal-btn" id="form-lock-btn">Go to the check</button>
+</div>
 </div>
 </section>
 
