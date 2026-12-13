@@ -1,121 +1,49 @@
-/* connect.js : Connect page only (phone/email pop-ups, glowing inputs, contact form) */
+/* connect.js : Connect page only (phone/email reveals, glowing inputs, contact form) */
 
-// --- Phone and email pop-ups ---
+// --- Phone and email reveals ---
+// Clicking the email / phone value drops that row open inside the Contact card
+// (the card grows and the options are revealed as it does). Only one row is
+// open at a time. The animation itself is plain CSS (see "Phone & Email Reveal"
+// in style.css); this only flips .is-open and keeps aria/inert in sync.
 (function () {
-  const phoneLink = document.getElementById('phone-link');
-  if (phoneLink && !phoneLink.dataset.modalTarget) {
-    phoneLink.dataset.modalTarget = 'phone-modal';
-  }
+  const items = Array.from(document.querySelectorAll('.connect-item'));
 
-  // The modal grows out of the link that was clicked. The link's text is
-  // swapped for the modal's own copy of it (same font, same spot) so it
-  // appears to stay put while the box grows around it and the rest unfolds
-  // from underneath. All the numbers below are only measured here; the
-  // animation itself is plain CSS transitions (see "Phone & Email Action
-  // Modals" in style.css).
-  const CLOSE_MS = 520;      // matches the closing transition length in CSS
-  const EDGE = 16;           // keep the modal this far from the screen edge
-  const PAD_X = 10;          // how far the starting box extends around the link
-  const PAD_Y = 6;
-
-  const place = (modal, trigger, anchor) => {
-    const content = modal.querySelector('.phone-modal-content');
-    if (!content) return;
-    const meta = content.querySelector('.modal-email-meta');
-
-    if (anchor) {
-      content.style.setProperty('--ax', '0px');
-      content.style.setProperty('--ay', '0px');
-      if (meta) {
-        const cs = getComputedStyle(trigger);
-        meta.style.fontSize = cs.fontSize;
-        content.style.setProperty('--meta-from', cs.color);
-      }
-    }
-
-    const tr = trigger.getBoundingClientRect();
-    const tcx = tr.left + tr.width / 2;
-    const tcy = tr.top + tr.height / 2;
-
-    if (anchor) {
-      // Put the modal where its email line lands on the link, as far as the screen allows
-      const base = content.getBoundingClientRect();
-      const view = modal.getBoundingClientRect();
-      const metaCy = meta ? meta.offsetTop + meta.offsetHeight / 2 : base.height / 2;
-      const fit = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-      const left = fit(tcx - base.width / 2, EDGE, view.width - base.width - EDGE);
-      const top  = fit(tcy - metaCy,         EDGE, view.height - base.height - EDGE);
-      content.style.setProperty('--ax', `${left - base.left}px`);
-      content.style.setProperty('--ay', `${top - base.top}px`);
-    }
-
-    const cr = content.getBoundingClientRect();
-
-    // Where the email line has to start so it sits exactly on the link's text
-    if (meta) {
-      const mcx = cr.left + meta.offsetLeft + meta.offsetWidth / 2;
-      const mcy = cr.top + meta.offsetTop + meta.offsetHeight / 2;
-      content.style.setProperty('--mdx', `${tcx - mcx}px`);
-      content.style.setProperty('--mdy', `${tcy - mcy}px`);
-    }
-
-    // The box the animation grows from / shrinks back to: the link's own box
-    content.style.setProperty('--from-top',    `${tr.top - PAD_Y - cr.top}px`);
-    content.style.setProperty('--from-left',   `${tr.left - PAD_X - cr.left}px`);
-    content.style.setProperty('--from-right',  `${cr.right - (tr.right + PAD_X)}px`);
-    content.style.setProperty('--from-bottom', `${cr.bottom - (tr.bottom + PAD_Y)}px`);
-  };
-
-  const openModal = (modal, trigger) => {
-    const content = modal.querySelector('.phone-modal-content');
-    clearTimeout(modal._restoreTimer);
-    if (modal._activeTrigger && modal._activeTrigger !== trigger) {
-      modal._activeTrigger.style.visibility = '';
-    }
-    modal._activeTrigger = trigger;
-
-    if (content) {
-      // Measure and position with transitions off, commit it, then let it animate
-      modal.classList.add('is-positioning');
-      place(modal, trigger, true);
-      void content.offsetWidth;
-      modal.classList.remove('is-positioning');
-      void content.offsetWidth;
-    }
-
-    trigger.style.visibility = 'hidden';   // its text now lives in the modal
-    modal.classList.add('is-visible');
-  };
-
-  const closeModal = (modal) => {
-    const trigger = modal._activeTrigger;
-
-    if (trigger) {
-      // The page may have moved since opening, so re-aim at the link's current spot
-      place(modal, trigger, false);
-      clearTimeout(modal._restoreTimer);
-      modal._restoreTimer = setTimeout(() => {
-        trigger.style.visibility = '';
-      }, CLOSE_MS);
-    }
-
-    modal.classList.remove('is-visible');
-  };
-
-  // Keep an open modal anchored correctly if the window is resized
-  window.addEventListener('resize', () => {
-    document.querySelectorAll('.phone-modal.is-visible').forEach((modal) => {
-      if (!modal._activeTrigger) return;
-      modal.classList.add('is-positioning');
-      place(modal, modal._activeTrigger, true);
-      void modal.offsetWidth;
-      modal.classList.remove('is-positioning');
-    });
+  const parts = (item) => ({
+    trigger: item.querySelector('[data-reveal]'),
+    reveal: item.querySelector('.connect-reveal')
   });
+
+  const setOpen = (item, open) => {
+    const { trigger, reveal } = parts(item);
+    if (!trigger || !reveal) return;
+    item.classList.toggle('is-open', open);
+    trigger.setAttribute('aria-expanded', String(open));
+    reveal.inert = !open;
+  };
+
+  const closeAll = (except) => {
+    items.forEach((item) => {
+      if (item !== except && item.classList.contains('is-open')) setOpen(item, false);
+    });
+  };
+
+  const open = (item) => {
+    closeAll(item);
+    setOpen(item, true);
+    // If the opened options run off the bottom of the screen, bring them into view
+    setTimeout(() => {
+      const { reveal } = parts(item);
+      if (!item.classList.contains('is-open') || !reveal) return;
+      const r = reveal.getBoundingClientRect();
+      if (r.bottom > window.innerHeight - 16) {
+        window.scrollBy({ top: r.bottom - window.innerHeight + 32, behavior: 'smooth' });
+      }
+    }, 380);
+  };
 
   // The values are links, so by default a drag on them drags the link instead of
   // highlighting its text, and letting go after a drag-highlight would also
-  // "click" the link (opening a pop-up or leaving the page). Turn the link drag
+  // "click" the link (opening the row or leaving the page). Turn the link drag
   // off and swallow that click; a plain click (no drag) still opens as normal.
   const valueLinks = document.querySelectorAll('.connect-value');
   valueLinks.forEach((link) => link.setAttribute('draggable', 'false'));
@@ -137,42 +65,45 @@
     }
   }, true);
 
-  // Open target modal from phone or any email link
-  document.querySelectorAll('[data-modal-target]').forEach((trigger) => {
+  items.forEach((item) => {
+    const { trigger } = parts(item);
+    if (!trigger) return;
+
+    // Click the value to open the row, click it again to close it
     trigger.addEventListener('click', (e) => {
-      const modal = document.getElementById(trigger.dataset.modalTarget);
-      if (!modal) return;
       e.preventDefault();
-      openModal(modal, trigger);
-    });
-  });
-
-  // Close via Cancel button or backdrop click
-  const modals = document.querySelectorAll('.phone-modal');
-  modals.forEach((modal) => {
-    modal.querySelectorAll('.modal-close-btn').forEach((btn) => {
-      btn.addEventListener('click', () => closeModal(modal));
+      if (item.classList.contains('is-open')) setOpen(item, false);
+      else open(item);
     });
 
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) {
-        closeModal(modal);
-      }
-    });
-  });
-
-  // Close active modal on Escape key
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      modals.forEach((modal) => {
-        if (modal.classList.contains('is-visible')) {
-          closeModal(modal);
-        }
+    // Cancel closes the row and hands focus back to the value
+    item.querySelectorAll('.modal-close-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setOpen(item, false);
+        trigger.focus({ preventScroll: true });
       });
-    }
+    });
   });
 
-  // Copy email buttons (reads data-copy-email on each modal button)
+  // Clicking anywhere outside the open row closes it
+  document.addEventListener('click', (e) => {
+    items.forEach((item) => {
+      if (item.classList.contains('is-open') && !item.contains(e.target)) setOpen(item, false);
+    });
+  });
+
+  // Escape closes the open row
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    items.forEach((item) => {
+      if (!item.classList.contains('is-open')) return;
+      setOpen(item, false);
+      const { trigger } = parts(item);
+      if (trigger) trigger.focus({ preventScroll: true });
+    });
+  });
+
+  // Copy email buttons (reads data-copy-email on each button)
   document.querySelectorAll('[data-copy-email]').forEach((copyBtn) => {
     const defaultHTML = copyBtn.innerHTML;
     let resetTimer;
