@@ -236,6 +236,9 @@ word-break: break-word;
   animation: blink 1s step-end infinite;
 }
 
+.accent {
+  color: var(--accent-bright);
+}
 
 @keyframes blink {
   0%, 100% { opacity: 1; }
