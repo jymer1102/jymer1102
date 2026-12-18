@@ -47,25 +47,25 @@
   <tr>
     <td align="center">
       <img src="https://img.shields.io/badge/agent1102-0A0A0C?style=plastic" alt="agent1102" /><br>
-      <a href="https://agent1102.jymer1102.com/"><img src="https://img.shields.io/badge/Launch-8A2BE2?style=plastic" alt="Launch" /></a>
+      <a href="https://agent1102.jymer1102.com/"><img src="https://img.shields.io/badge/Launch-4FAAFE?style=plastic" alt="Launch" /></a>
     </td>
     <td align="center">
       <img src="https://img.shields.io/badge/Screen_Pet-0A0A0C?style=plastic" alt="Screen Pet" /><br>
-      <a href="https://screen-pet.base44.app/"><img src="https://img.shields.io/badge/Launch-4A90E2?style=plastic" alt="Launch" /></a>
+      <a href="https://screen-pet.base44.app/"><img src="https://img.shields.io/badge/Launch-4FAAFE?style=plastic" alt="Launch" /></a>
     </td>
     <td align="center">
       <img src="https://img.shields.io/badge/Blob_Fidget-0A0A0C?style=plastic" alt="Blob Fidget" /><br>
-      <a href="https://blob-fidget.jymer1102.com"><img src="https://img.shields.io/badge/Launch-2ECC71?style=plastic" alt="Launch" /></a>
+      <a href="https://blob-fidget.jymer1102.com"><img src="https://img.shields.io/badge/Launch-4FAAFE?style=plastic" alt="Launch" /></a>
     </td>
   </tr>
   <tr>
     <td align="center">
       <img src="https://img.shields.io/badge/Tag_Mania-0A0A0C?style=plastic" alt="Tag Mania" /><br>
-      <a href="https://tag-mania.jymer1102.com"><img src="https://img.shields.io/badge/Launch-E53935?style=plastic" alt="Launch" /></a>
+      <a href="https://tag-mania.jymer1102.com"><img src="https://img.shields.io/badge/Launch-4FAAFE?style=plastic" alt="Launch" /></a>
     </td>
     <td align="center">
       <img src="https://img.shields.io/badge/Zombified-0A0A0C?style=plastic" alt="Zombified" /><br>
-      <a href="https://zombified.jymer1102.com"><img src="https://img.shields.io/badge/Launch-E53935?style=plastic" alt="Launch" /></a>
+      <a href="https://zombified.jymer1102.com"><img src="https://img.shields.io/badge/Launch-4FAAFE?style=plastic" alt="Launch" /></a>
     </td>
   </tr>
 </table>
