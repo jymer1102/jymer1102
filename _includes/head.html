@@ -17,6 +17,7 @@
 {%- endif -%}
 <head>
 <meta charset="UTF-8">
+<link rel="icon" href="{{ '/favicon.ico' | relative_url }}" sizes="48x48">
 <!-- Theme is set before first paint to avoid a light/dark flash, so this stays inline. -->
 <script>
 (function () {
@@ -39,20 +40,38 @@
   }
   // The favicon follows the same saved theme, and is created here (before the browser
   // asks for a tab icon) so a light-theme visitor never sees the dark icon first.
-  var icons = {
-    light: "{{ '/images/favicon/light-favicon.svg' | relative_url }}",
-    dark: "{{ '/images/favicon/dark-favicon.svg' | relative_url }}"
+  var logos = "{{ '/images/logos/' | relative_url }}";
+  var icons = "{{ '/images/icons/' | relative_url }}";
+  var sets = {
+    light: {
+      svg: logos + 'jymer1102_MG_Light_Circle.svg',
+      png32: icons + 'favicon-light-32x32.png',
+      png16: icons + 'favicon-light-16x16.png'
+    },
+    dark: {
+      svg: logos + 'jymer1102_MG_Dark_Circle.svg',
+      png32: icons + 'favicon-dark-32x32.png',
+      png16: icons + 'favicon-dark-16x16.png'
+    }
   };
-  var link = document.createElement('link');
-  link.id = 'favicon';
-  link.rel = 'icon';
-  link.type = 'image/svg+xml';
-  link.href = icons[theme === 'light' ? 'light' : 'dark'];
-  document.head.appendChild(link);
-  window.__faviconIcons = icons;
+  var set = sets[theme === 'light' ? 'light' : 'dark'];
+  [
+    ['favicon', 'image/svg+xml', 'any', set.svg],
+    ['favicon-32', 'image/png', '32x32', set.png32],
+    ['favicon-16', 'image/png', '16x16', set.png16]
+  ].forEach(function (i) {
+    var link = document.createElement('link');
+    link.id = i[0];
+    link.rel = 'icon';
+    link.type = i[1];
+    link.setAttribute('sizes', i[2]);
+    link.href = i[3];
+    document.head.appendChild(link);
+  });
+  window.__faviconIcons = sets;
 })();
 </script>
-<noscript><link rel="icon" type="image/svg+xml" href="{{ '/images/favicon/dark-favicon.svg' | relative_url }}"></noscript>
+<noscript><link rel="icon" type="image/svg+xml" href="{{ '/images/logos/jymer1102_MG_Dark_Circle.svg' | relative_url }}"></noscript>
 <meta name="viewport" content="width=device-width, initial-scale=1.0{% if page.viewport_cover %}, viewport-fit=cover{% endif %}">
 <!-- Primary SEO -->
 <title>jymer1102 | {{ page.title | escape }}</title>
@@ -68,17 +87,17 @@
 <meta property="og:title" content="{{ og_title | escape }}">
 <meta property="og:description" content="{{ page.description | escape }}">
 <meta property="og:url" content="{{ site.url }}{{ page.url }}">
-<meta property="og:image" content="{{ site.url }}/images/favicon/social-card.png">
+<meta property="og:image" content="{{ site.url }}/images/social/jymer1102_Wide_Dark.png">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:width" content="720">
-<meta property="og:image:height" content="480">
-<meta property="og:image:alt" content="jymer1102 written in glowing blue letters on a dark background.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="jymer1102 logo in white lettering with a blue accent bar on a dark background.">
 <!-- Twitter / X Cards -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ og_title | escape }}">
 <meta name="twitter:description" content="{{ page.description | escape }}">
-<meta name="twitter:image" content="{{ site.url }}/images/favicon/social-card.png">
-<meta name="twitter:image:alt" content="jymer1102 written in glowing blue letters on a dark background.">
+<meta name="twitter:image" content="{{ site.url }}/images/social/jymer1102_Wide_Dark.png">
+<meta name="twitter:image:alt" content="jymer1102 logo in white lettering with a blue accent bar on a dark background.">
 {% endif -%}
 {% if page.json_ld -%}
 {% include structured-data.html %}
@@ -92,22 +111,26 @@
 {% endif -%}
 <link rel="stylesheet" href="{{ '/style.css' | relative_url }}">
 
-<!-- Theme-aware favicon: the SVG link is created in the first script in <head> -->
-<link rel="alternate icon" type="image/png" href="{{ '/images/favicon/apple-touch-icon.png' | relative_url }}">
-<link rel="apple-touch-icon" href="{{ '/images/favicon/apple-touch-icon.png' | relative_url }}">
+<!-- Theme-aware favicon: the SVG and PNG icon links are created in the first script in <head> -->
+<link rel="apple-touch-icon" href="{{ '/apple-touch-icon.png' | relative_url }}">
+<link rel="manifest" href="{{ '/site.webmanifest' | relative_url }}">
 
 <script>
   (function () {
-    var icons = window.__faviconIcons;
-    if (!icons) return;
+    var sets = window.__faviconIcons;
+    if (!sets) return;
+
+    var links = [["favicon", "svg"], ["favicon-32", "png32"], ["favicon-16", "png16"]];
 
     function syncFavicon() {
       var isLight = document.documentElement.getAttribute("data-theme") === "light";
-      var favicon = document.getElementById("favicon");
-      var href = isLight ? icons.light : icons.dark;
-      if (favicon && favicon.getAttribute("href") !== href) {
-        favicon.setAttribute("href", href);
-      }
+      var set = isLight ? sets.light : sets.dark;
+      links.forEach(function (l) {
+        var el = document.getElementById(l[0]);
+        if (el && el.getAttribute("href") !== set[l[1]]) {
+          el.setAttribute("href", set[l[1]]);
+        }
+      });
     }
 
     new MutationObserver(syncFavicon).observe(document.documentElement, {
