@@ -6,7 +6,20 @@
   </button>
   <span id="theme-label" class="theme-label"></span>
 </div>
-<a href="{{ '/' | relative_url }}#top" class="logo">jymer1102</a>
+<a href="{{ '/' | relative_url }}#top" class="logo" aria-label="jymer1102 home">
+<span class="logo-art logo-wide" aria-hidden="true">
+<img class="logo-d" src="{{ '/images/logos/jymer1102_Wide_Dark.svg' | relative_url }}" alt="" width="1200" height="630" decoding="async">
+<img class="logo-l" src="{{ '/images/logos/jymer1102_Wide_Light.svg' | relative_url }}" alt="" width="1200" height="630" decoding="async">
+<img class="logo-d logo-c" src="{{ '/images/logos/jymer1102_Wide_Dark_Click.svg' | relative_url }}" alt="" width="1200" height="630" decoding="async">
+<img class="logo-l logo-c" src="{{ '/images/logos/jymer1102_Wide_Click.svg' | relative_url }}" alt="" width="1200" height="630" decoding="async">
+</span>
+<span class="logo-art logo-mg" aria-hidden="true">
+<img class="logo-d" src="{{ '/images/logos/jymer1102_MG_Dark.svg' | relative_url }}" alt="" width="2000" height="2000" decoding="async">
+<img class="logo-l" src="{{ '/images/logos/jymer1102_MG_Light.svg' | relative_url }}" alt="" width="2000" height="2000" decoding="async">
+<img class="logo-d logo-c" src="{{ '/images/logos/jymer1102_MG_Dark_Click.svg' | relative_url }}" alt="" width="2000" height="2000" decoding="async">
+<img class="logo-l logo-c" src="{{ '/images/logos/jymer1102_MG_Light_Click.svg' | relative_url }}" alt="" width="2000" height="2000" decoding="async">
+</span>
+</a>
 </div>
 <div class="nav-links">
 {% for item in site.data.navigation -%}
