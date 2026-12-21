@@ -1,6 +1,6 @@
 <div align="center">
 
-![README Banner](images/icons/jymer1102_Wide_Dark.png)
+![README Banner](images/logos/jymer1102_Wide_Dark.png)
 
 <h3>I'm a creator and designer building my digital corner of the internet. Welcome to my GitHub profile!</h3>
 
