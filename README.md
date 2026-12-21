@@ -1,6 +1,6 @@
 <div align="center">
 
-![README Banner](images/logos/social-card.png)
+![README Banner](images/social/social-card.png)
 
 <h3>I'm a creator and designer building my digital corner of the internet. Welcome to my GitHub profile!</h3>
 
