@@ -410,7 +410,7 @@ cursor: pointer;
 
 /* The logo is an image link. Each artwork is cropped to the drawn part of its canvas (the
    logo files keep their full-size canvases) and has four stacked images: dark/light x
-   normal/click. The blue click image shows while the link is pressed. Wide logo on
+   normal/click. The blue click image shows while the link is hovered or pressed. Wide logo on
    desktop, J monogram on small screens. */
 .logo-art {
 position: relative;
@@ -464,6 +464,19 @@ visibility: hidden;
 :root:not([data-theme="light"]) .logo:active .logo-art .logo-d.logo-c,
 :root[data-theme="light"] .logo:active .logo-art .logo-l.logo-c {
 visibility: visible;
+}
+
+/* Mouse hover shows the blue logo too (skipped on touch, where hover would stick after a tap) */
+@media (hover: hover) {
+:root:not([data-theme="light"]) .logo:hover .logo-art .logo-d:not(.logo-c),
+:root[data-theme="light"] .logo:hover .logo-art .logo-l:not(.logo-c) {
+visibility: hidden;
+}
+
+:root:not([data-theme="light"]) .logo:hover .logo-art .logo-d.logo-c,
+:root[data-theme="light"] .logo:hover .logo-art .logo-l.logo-c {
+visibility: visible;
+}
 }
 
 @media (max-width: 560px) {
