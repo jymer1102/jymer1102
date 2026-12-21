@@ -1884,34 +1884,50 @@ max-width: 100%;
 }
 
 @media (max-width: 560px) {
+/* One row: toggle + logo on the left, the links pushed to the right. If a very narrow
+   screen can't fit all four links, the link row scrolls sideways instead of wrapping. */
 nav {
 padding: 14px 5%;
-flex-wrap: wrap;
-row-gap: 10px;
+gap: 12px;
+}
+
+.nav-left {
+flex: 0 0 auto;
+gap: 12px;
 }
 
 .nav-links {
-width: 100%;
+flex: 1 1 auto;
+min-width: 0;
 margin-left: 0;
+margin-right: -6px;
 justify-content: flex-start;
 overflow-x: auto;
-padding-bottom: 8px;
+padding: 8px 6px 8px 0;
 -webkit-overflow-scrolling: touch;
 scrollbar-width: none;
-scroll-snap-type: x mandatory;
+scroll-snap-type: x proximity;
 }
 
 .nav-links::-webkit-scrollbar {
 display: none;
 }
 
+.nav-links a:first-child {
+margin-left: auto;
+}
+
 .nav-links a {
 margin-left: 0;
-margin-right: 20px;
-font-size: 0.88rem;
+margin-right: 14px;
+font-size: 0.85rem;
 white-space: nowrap;
 flex-shrink: 0;
 scroll-snap-align: start;
+}
+
+.nav-links a:last-child {
+margin-right: 0;
 }
 
 .hero {
@@ -1971,8 +1987,8 @@ padding: 12px 5%;
 }
 
 .nav-links a {
-font-size: 0.82rem;
-margin-right: 16px;
+font-size: 0.8rem;
+margin-right: 12px;
 }
 
 .hero .subtitle,
@@ -1982,6 +1998,17 @@ font-size: 0.95rem;
 
 .playground-preview {
 height: 240px;
+}
+}
+
+@media (max-width: 360px) {
+.nav-links a {
+font-size: 0.78rem;
+margin-right: 10px;
+}
+
+.nav-links a:last-child {
+margin-right: 0;
 }
 }
 
