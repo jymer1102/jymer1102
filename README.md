@@ -68,6 +68,11 @@
       <a href="https://zombified.jymer1102.com"><img src="https://img.shields.io/badge/Launch-4FAAFE?style=plastic" alt="Launch" /></a>
     </td>
   </tr>
+      <td align="center">
+      <img src="https://img.shields.io/badge/Quietude-0A0A0C?style=plastic" alt="Quietude" /><br>
+      <a href="https://quietude.jymer1102.com"><img src="https://img.shields.io/badge/Launch-4FAAFE?style=plastic" alt="Launch" /></a>
+    </td>
+  </tr>
 </table>
 
 <br><hr><br>
