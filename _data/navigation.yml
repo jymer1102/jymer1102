@@ -1,10 +1,9 @@
-# Main navigation. Add, remove or reorder links here and every page updates.
-# The link matching the current page's URL gets class="active" automatically.
+# Main navigation. The link matching the current page gets class="active".
 - title: Home
   url: /
-- title: Creations
-  url: /creations/
-- title: Connect
-  url: /connect/
-- title: Playground
-  url: /playground/
+- title: Dev
+  url: /dev/
+- title: Studio
+  url: /studio/
+- title: About
+  url: /about/

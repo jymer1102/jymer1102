@@ -1,0 +1,11 @@
+{% assign p = include.project %}
+<{% if p.link %}a href="{{ p.link }}" target="_blank" rel="noopener"{% else %}div{% endif %} class="project-card js-interactive-container" data-aos="fade-up">
+<div class="project-header">
+{% if p.image %}<div class="project-icon-mount"><div class="project-icon {{ p.icon }}"><img src="{{ p.image | relative_url }}" alt="{{ p.name | escape }} logo" class="project-img{% if p.image_light %} theme-dark{% endif %}" loading="lazy" onerror="jyFallback(this,'{{ p.initials }}')">{% if p.image_light %}<img src="{{ p.image_light | relative_url }}" alt="{{ p.name | escape }} logo" class="project-img theme-light" loading="lazy" onerror="jyFallback(this,'{{ p.initials }}')">{% endif %}</div></div>{% endif %}
+{% if p.status %}<span class="project-tag {% if p.status == 'Live' %}tag-active{% else %}tag-progress{% endif %}">{{ p.status }}</span>{% endif %}
+</div>
+<div class="project-info">
+<h{{ include.level | default: 3 }}>{{ p.name }}</h{{ include.level | default: 3 }}>
+<p>{{ p.description }}</p>
+</div>
+</{% if p.link %}a{% else %}div{% endif %}>
