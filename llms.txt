@@ -5,7 +5,9 @@
 ## Core Pages
 
 - [Home](https://jymer1102.com/): Introduction to Jackson Weimer (jymer1102), covering academics, athletics, development, aviation, and faith.
-- [Creations](https://jymer1102.com/creations/): Collection of apps, web games, and projects built by Jackson Weimer.
+- [Dev](https://jymer1102.com/dev/): Website builds, redesigns and software projects.
+- [Studio](https://jymer1102.com/studio/): Personal builds and creative experiments.
+- [About](https://jymer1102.com/about/): Interests, goals and approach.
 - [Connect](https://jymer1102.com/connect/): Contact information, direct messaging form, email link, and social profiles.
 - [Playground](https://jymer1102.com/playground/): Interactive live HTML, CSS, and JavaScript sandbox in the browser.
 

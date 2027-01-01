@@ -1,0 +1,62 @@
+# Every project card on the site comes from this list.
+# area: dev | studio. category (studio): builds | technology | printing | media | gaming
+# status: Live | In progress | Planned. image and link are optional. featured: true shows it on Home.
+# image_light is optional: it replaces image while the site is in light mode.
+- name: "Quietude"
+  description: "A free, calming focus timer for your browser. Set your time, take proper breaks and track your sessions in light or dark mode. No sign-up needed."
+  area: dev
+  category: software
+  status: Live
+  image: /images/Quietude_logo_dark.png
+  image_light: /images/Quietude_logo_light.png
+  initials: Q
+  link: https://quietude.jymer1102.com/
+  featured: true
+- name: "agent1102"
+  description: "An intelligent web space designed to serve as an interactive AI companion experience with some different uses."
+  area: dev
+  category: software
+  status: Live
+  image: /images/agent1102_logo.png
+  initials: A1102
+  icon: icon-agent
+  link: https://agent1102.jymer1102.com/
+  featured: true
+- name: "Screen Pet"
+  description: "A fun, interactive virtual companion that lives directly inside your browser window. A little random project with a fully responsive design."
+  area: dev
+  category: software
+  status: Live
+  image: /images/screen_pet_logo.png
+  initials: SP
+  icon: icon-pet
+  link: https://screen-pet.jymer1102.com/
+  featured: true
+- name: "Blob Fidget"
+  description: "An incredibly satisfying visual blob. Drag, stretch, and interact with a physics-based colorful blob."
+  area: dev
+  category: software
+  status: Live
+  image: /images/blob_fidget_logo.png
+  initials: BF
+  icon: icon-blob
+  link: https://blob-fidget.jymer1102.com
+  featured: true
+- name: "Tag Mania"
+  description: "A fast-paced mini arcade game built to play with your friends, or just a bot. Test your reaction times in a colorful tag chase."
+  area: dev
+  category: software
+  status: Live
+  image: /images/tag_mania_logo.png
+  initials: TM
+  icon: icon-tag
+  link: https://tag-mania.jymer1102.com
+- name: "Zombified"
+  description: "A 3D zombie shooter. Dodge waves of zombies in an arena directly in your browser or Unity."
+  area: dev
+  category: software
+  status: Live
+  image: /images/zombified_logo.png
+  initials: Z
+  icon: icon-zombie
+  link: https://zombified.jymer1102.com

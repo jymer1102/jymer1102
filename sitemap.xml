@@ -13,7 +13,7 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://jymer1102.com/creations/</loc>
+    <loc>https://jymer1102.com/dev/</loc>
     <lastmod>2026-11-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -47,5 +47,13 @@
     <lastmod>2026-11-19</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
+  </url>
+  <url>
+    <loc>https://jymer1102.com/studio/</loc>
+    <lastmod>2026-12-25</lastmod>
+  </url>
+  <url>
+    <loc>https://jymer1102.com/about/</loc>
+    <lastmod>2026-12-25</lastmod>
   </url>
 </urlset>

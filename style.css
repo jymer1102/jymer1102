@@ -734,6 +734,23 @@ line-height: 1.7;
 font-size: 0.98rem;
 }
 
+.btn-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 24px; }
+.btn-row .submit-btn { width: auto; padding: 12px 28px; text-decoration: none; }
+.section-title { font-family: var(--font-display); font-size: 1.9rem; text-align: center; margin-bottom: 28px; }
+.split-card h2 { font-family: var(--font-display); font-size: 1.35rem; color: var(--accent-bright); margin-bottom: 14px; }
+.steps { padding-left: 1.3em; color: var(--text-2); line-height: 2; }
+.empty-note { margin-top: 14px; font-style: italic; }
+/* Studio: one texture per area, all from the accent colour */
+.area-art { height: 64px; margin-bottom: 20px; border-radius: 12px; border: 1px solid var(--border); }
+.art-builds { background: repeating-radial-gradient(circle, transparent 0 9px, var(--accent-faint) 10px 11px); }
+.art-technology { background: linear-gradient(var(--accent-soft) 1px, transparent 1px) 0 0 / 16px 16px, linear-gradient(90deg, var(--accent-soft) 1px, transparent 1px) 0 0 / 16px 16px; }
+.art-printing { background: repeating-linear-gradient(0deg, var(--accent-faint) 0 2px, transparent 2px 7px); }
+.art-media { background: repeating-linear-gradient(90deg, var(--accent-soft) 0 18px, transparent 18px 26px); }
+.art-gaming { background: radial-gradient(var(--accent) 2px, transparent 3px) 0 0 / 18px 18px; }
+main > .split-section { margin-bottom: var(--section-gap); }
+/* Cards nested inside a Studio area */
+.split-card .project-card { flex-direction: column; align-items: flex-start; margin-top: 18px; }
+
 /* --------------------------------------------------------------------------
   7. Page Header (Creations / Connect)
   -------------------------------------------------------------------------- */
@@ -985,6 +1002,10 @@ font-family: var(--font-mono);
 font-weight: 500;
 font-size: 1.3rem;
 }
+
+.project-img.theme-light,
+:root[data-theme="light"] .project-img.theme-dark { display: none; }
+:root[data-theme="light"] .project-img.theme-light { display: block; }
 
 .project-img.is-hidden {
 display: none;

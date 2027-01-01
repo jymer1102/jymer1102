@@ -20,6 +20,9 @@
 {% if page.subtitle -%}
 <p class="subtitle">{{ page.subtitle }}</p>
 {% endif -%}
+{% if page.hero_links -%}
+<div class="btn-row">{% for l in page.hero_links %}<a class="submit-btn" href="{{ l.url | relative_url }}">{{ l.title }}</a>{% endfor %}</div>
+{% endif -%}
 {% if page.legal_meta -%}
 <p class="legal-meta">{{ page.legal_meta }}</p>
 {% endif -%}
